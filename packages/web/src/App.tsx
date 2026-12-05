@@ -1,41 +1,104 @@
-import type { HealthResponse } from "@inkling-exercise/shared";
-import { useEffect, useState } from "react";
+import type { ViewAction } from "@inkling-exercise/shared";
+import { useStore } from "./store/index.ts";
+import { SolarSystem } from "./viz/SolarSystem.tsx";
 
-type ServerStatus = "checking" | "unreachable" | HealthResponse;
-
-function describe(status: ServerStatus): string {
-	if (status === "checking") return "Checking server…";
-	if (status === "unreachable") return "Server unreachable";
-	return status.tutorAvailable
-		? "Server connected, tutor available"
-		: "Server connected, no API key set";
-}
+/**
+ * Temporary stand-ins for what lesson steps and the tutor will do: each one
+ * dispatches a short sequence of view actions. Replaced by the chat pane.
+ */
+const DEMOS: { label: string; actions: ViewAction[] }[] = [
+	{
+		label: "Compare Earth and Jupiter",
+		actions: [
+			{ type: "set_view", mode: "sizes", sortBy: "distance" },
+			{ type: "highlight_bodies", bodies: ["earth", "jupiter"] },
+			{
+				type: "show_tooltip",
+				body: "jupiter",
+				text: "About 11 Earths would fit across Jupiter.",
+			},
+		],
+	},
+	{
+		label: "Which planet is hottest?",
+		actions: [
+			{ type: "set_view", mode: "sizes", sortBy: "temperature" },
+			{
+				type: "show_tooltip",
+				body: "venus",
+				text: "Venus is hotter than Mercury: its thick atmosphere traps heat.",
+			},
+		],
+	},
+	{
+		label: "Focus on Saturn",
+		actions: [
+			{ type: "set_view", mode: "orbit" },
+			{ type: "focus_body", body: "saturn" },
+			{
+				type: "show_tooltip",
+				body: "saturn",
+				text: "The rings are ice and rock, not a solid disc.",
+			},
+		],
+	},
+	{
+		label: "How far away is Neptune?",
+		actions: [
+			{ type: "set_view", mode: "distance" },
+			{ type: "highlight_bodies", bodies: ["sun", "earth", "neptune"] },
+			{
+				type: "show_tooltip",
+				body: "neptune",
+				text: "30 times farther from the Sun than Earth is.",
+			},
+		],
+	},
+	{
+		label: "The Sun's size",
+		actions: [
+			{ type: "set_view", mode: "sizes" },
+			{
+				type: "show_tooltip",
+				body: "sun",
+				text: "Too big to fit: 109 Earths across.",
+			},
+		],
+	},
+	{ label: "Reset", actions: [{ type: "reset_view" }] },
+];
 
 export function App() {
-	const [status, setStatus] = useState<ServerStatus>("checking");
-
-	useEffect(() => {
-		const controller = new AbortController();
-		fetch("/api/health", { signal: controller.signal })
-			.then((res) => {
-				if (!res.ok) throw new Error(`Unexpected status ${res.status}`);
-				return res.json() as Promise<HealthResponse>;
-			})
-			.then(setStatus)
-			.catch(() => {
-				if (!controller.signal.aborted) setStatus("unreachable");
-			});
-		return () => controller.abort();
-	}, []);
+	const dispatchView = useStore((s) => s.dispatchView);
 
 	return (
-		<main className="grid h-full grid-cols-1 md:grid-cols-[3fr_2fr]">
-			<section className="flex items-center justify-center border-slate-800 border-b md:border-r md:border-b-0">
-				<p className="text-slate-400">Solar system view</p>
+		<main className="grid h-full grid-cols-1 grid-rows-[3fr_2fr] md:grid-cols-[3fr_2fr] md:grid-rows-1">
+			<section
+				aria-label="Solar system"
+				className="min-h-0 border-slate-800 border-b md:border-r md:border-b-0"
+			>
+				<SolarSystem />
 			</section>
-			<section className="flex flex-col items-center justify-center gap-2">
-				<p className="text-slate-400">Lesson and chat</p>
-				<p className="text-slate-500 text-sm">{describe(status)}</p>
+			<section
+				aria-label="Lesson"
+				className="flex min-h-0 flex-col gap-3 overflow-y-auto bg-slate-900/40 p-6"
+			>
+				<h1 className="font-semibold text-lg">Solar System Tutor</h1>
+				<p className="text-slate-400 text-sm">
+					The lesson and chat arrive in the next milestone. Until then, these
+					buttons send the same view actions that lesson steps and the tutor
+					will.
+				</p>
+				{DEMOS.map((demo) => (
+					<button
+						key={demo.label}
+						type="button"
+						onClick={() => dispatchView(demo.actions)}
+						className="rounded-lg border border-slate-700 px-3 py-2 text-left text-sm hover:bg-slate-800"
+					>
+						{demo.label}
+					</button>
+				))}
 			</section>
 		</main>
 	);
