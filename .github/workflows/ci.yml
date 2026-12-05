@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch supersedes a run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Takes the pnpm version from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  deploy:
+    name: Deploy to Netlify
+    # Only main is deployed, and only once the checks have passed.
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://solar-system-tutor.netlify.app
+    env:
+      # A personal access token, stored as a repository secret.
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      # The Netlify project's ID, stored as a repository variable.
+      NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the deploy token is set
+        if: env.NETLIFY_AUTH_TOKEN == ''
+        run: |
+          echo "::error::The NETLIFY_AUTH_TOKEN secret is not set. Create a personal access token in Netlify and run: gh secret set NETLIFY_AUTH_TOKEN"
+          exit 1
+      # Builds the web app and the API function as netlify.toml describes,
+      # then publishes both.
+      - name: Build and deploy
+        run: >
+          pnpm dlx netlify-cli@23 deploy --prod
+          --filter @solar-system-tutor/web
+          --message "${{ github.sha }}"
