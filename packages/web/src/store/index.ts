@@ -3,16 +3,18 @@ import {
 	type StoreApi,
 	useStore as useZustandStore,
 } from "zustand";
+import { createSessionSlice, type SessionSlice } from "./sessionSlice.ts";
 import { createViewSlice, type ViewSlice } from "./viewSlice.ts";
 
 /** The app's single store, composed from slices. */
-export type Store = ViewSlice;
+export type Store = ViewSlice & SessionSlice;
 export type AppStore = StoreApi<Store>;
 
 /** Builds a fresh store. The app uses one; each test makes its own. */
 export function createAppStore(): AppStore {
 	return createStore<Store>()((...args) => ({
 		...createViewSlice(...args),
+		...createSessionSlice(...args),
 	}));
 }
 
