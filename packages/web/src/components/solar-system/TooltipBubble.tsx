@@ -6,6 +6,11 @@ const HALF_WIDTH_PX = 120;
 const EDGE_MARGIN_PX = 12;
 /** Height reserved at the top of the pane for the toolbar. */
 const TOOLBAR_CLEARANCE_PX = 120;
+/**
+ * Below this pane height (a phone held upright), the toolbar wraps onto
+ * several rows and there is no room above a body, so callouts go beneath.
+ */
+const SHORT_PANE_PX = 420;
 
 /** A short callout anchored to a body, drawn as HTML so the text can wrap. */
 export function TooltipBubble({
@@ -28,7 +33,8 @@ export function TooltipBubble({
 
 	// Prefer sitting above the body; drop below if that would hit the toolbar.
 	const topIfAbove = body.y - r - 12 - labelRoom("above");
-	const above = topIfAbove > TOOLBAR_CLEARANCE_PX;
+	const above =
+		topIfAbove > TOOLBAR_CLEARANCE_PX && size.height >= SHORT_PANE_PX;
 	const top = above ? topIfAbove : body.y + r + 12 + labelRoom("below");
 
 	const minLeft = HALF_WIDTH_PX + EDGE_MARGIN_PX;

@@ -18,7 +18,7 @@ export function SolarSystem() {
 			<Starfield />
 			{size && size.width > 0 && size.height > 0 && <SceneCanvas size={size} />}
 			{quizActive ? (
-				<p className="pointer-events-none absolute bottom-3 left-3 text-slate-500 text-xs">
+				<p className="pointer-events-none absolute bottom-3 left-3 text-slate-400 text-xs">
 					The diagram is paused during the quiz.
 				</p>
 			) : (

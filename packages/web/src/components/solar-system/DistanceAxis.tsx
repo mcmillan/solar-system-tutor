@@ -47,7 +47,7 @@ export function DistanceAxis({
 							x={x}
 							y={origin.y + 86}
 							textAnchor="middle"
-							className="fill-slate-500 text-[11px]"
+							className="fill-slate-400 text-[11px]"
 						>
 							{millionKm === 0 ? "0 km" : formatDistance(millionKm)}
 						</text>
