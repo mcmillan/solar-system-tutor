@@ -37,6 +37,7 @@ export const createProgressSlice: SliceCreator<ProgressSlice> = (set) => ({
 			lessonCompleted: false,
 			attempts: [],
 			quiz: null,
+			showingResults: false,
 			view: INITIAL_VIEW_STATE,
 			manualCamera: null,
 			...initialSession(),

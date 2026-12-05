@@ -6,6 +6,7 @@ import { createMemoryStorage } from "../utils/memoryStorage.ts";
 import { focusTopics, topicMastery } from "../utils/quiz/mastery.ts";
 import { seededRng } from "../utils/random.ts";
 import { type AppStore, createAppStore } from "./index.ts";
+import { selectPane } from "./quizSlice.ts";
 
 const NOW = new Date("2026-12-05T12:00:00.000Z");
 
@@ -18,6 +19,8 @@ function storeAfterLesson(storage = createMemoryStorage(), seed = 1) {
 	while (!store.getState().lessonCompleted) store.getState().continueLesson();
 	return store;
 }
+
+const pane = (store: AppStore) => selectPane(store.getState());
 
 /** The question currently on screen, with its right and a wrong option. */
 function current(store: AppStore) {
@@ -33,11 +36,8 @@ function takeQuiz(store: AppStore, wrongTopics: string[] = []) {
 	store.getState().startQuiz();
 	while (store.getState().quiz) {
 		const { question, wrong } = current(store);
-		store
-			.getState()
-			.answerQuestion(
-				wrongTopics.includes(question.topic) ? wrong : question.correct,
-			);
+		const miss = wrongTopics.includes(question.topic);
+		store.getState().answerQuestion(miss ? wrong : question.correct);
 		store.getState().advanceQuiz();
 	}
 }
@@ -46,51 +46,51 @@ describe("starting a quiz", () => {
 	it("is not possible until the lesson is finished", () => {
 		const store = createAppStore();
 		store.getState().startQuiz();
-		expect(store.getState().quiz).toBeNull();
+		expect(pane(store)).toBe("lesson");
 	});
 
-	it("posts the first question and resets the diagram", () => {
+	it("takes over the pane with the first question and resets the diagram", () => {
 		const store = storeAfterLesson();
+		const thread = store.getState().thread;
 		store.getState().focusOn("mars");
+		expect(pane(store)).toBe("lesson");
+
 		store.getState().startQuiz();
 
-		const { quiz, thread, view } = store.getState();
+		const { quiz, view } = store.getState();
+		expect(pane(store)).toBe("quiz");
 		expect(quiz?.questions).toHaveLength(6);
 		expect(quiz?.position).toBe(0);
 		expect(view).toEqual(INITIAL_VIEW_STATE);
-		expect(thread.at(-1)).toMatchObject({
-			kind: "quiz-question",
-			number: 1,
-			total: 6,
-			chosen: null,
-		});
+		// The conversation is left exactly as it was.
+		expect(store.getState().thread).toBe(thread);
 	});
 
 	it("shows each question's four options in a shuffled order", () => {
 		const store = storeAfterLesson();
 		store.getState().startQuiz();
-		const orders = new Set<number>();
+		const positions = new Set<number>();
 		for (const presented of store.getState().quiz?.questions ?? []) {
 			const question = QUESTIONS_BY_ID.get(presented.id);
 			expect([...presented.options].sort()).toEqual(
 				[question?.correct, ...(question?.distractors ?? [])].sort(),
 			);
-			orders.add(presented.options.indexOf(question?.correct ?? ""));
+			positions.add(presented.options.indexOf(question?.correct ?? ""));
 		}
-		expect(orders.size).toBeGreaterThan(1);
+		expect(positions.size).toBeGreaterThan(1);
 	});
 
 	it("blocks questions to the tutor while it runs", async () => {
 		const store = storeAfterLesson();
 		store.getState().startQuiz();
-		const length = store.getState().thread.length;
+		const { thread } = store.getState();
 		await store.getState().askQuestion("What is the answer?");
-		expect(store.getState().thread).toHaveLength(length);
+		expect(store.getState().thread).toBe(thread);
 	});
 });
 
 describe("answering", () => {
-	it("records the answer, marks the card and highlights what it was about", () => {
+	it("records the answer and highlights what the question was about", () => {
 		const store = storeAfterLesson();
 		store.getState().startQuiz();
 		const { question, wrong } = current(store);
@@ -105,11 +105,10 @@ describe("answering", () => {
 				correct: false,
 			},
 		]);
-		expect(store.getState().thread.at(-1)).toMatchObject({ chosen: wrong });
 		expect(store.getState().view.highlighted).toEqual(question.bodies);
 	});
 
-	it("ignores a second answer to the same question, and options not on the card", () => {
+	it("ignores a second answer to the same question, and options not offered", () => {
 		const store = storeAfterLesson();
 		store.getState().startQuiz();
 		const { question, wrong } = current(store);
@@ -137,39 +136,79 @@ describe("answering", () => {
 		store.getState().advanceQuiz();
 
 		expect(store.getState().quiz?.position).toBe(1);
+		expect(store.getState().quiz?.answers).toHaveLength(1);
 		expect(store.getState().view).toEqual(INITIAL_VIEW_STATE);
-		expect(store.getState().thread.at(-1)).toMatchObject({
-			kind: "quiz-question",
-			number: 2,
-			chosen: null,
-		});
+	});
+
+	it("can be left part-way, which records nothing", () => {
+		const store = storeAfterLesson();
+		store.getState().startQuiz();
+		store.getState().answerQuestion(current(store).wrong);
+
+		store.getState().leaveQuiz();
+
+		expect(pane(store)).toBe("lesson");
+		expect(store.getState().attempts).toEqual([]);
+		expect(store.getState().view).toEqual(INITIAL_VIEW_STATE);
 	});
 });
 
 describe("finishing", () => {
-	it("records the attempt and posts the results", () => {
+	it("records the attempt and shows the results", () => {
 		const store = storeAfterLesson();
+		const thread = store.getState().thread;
 		takeQuiz(store, ["motion", "moons"]);
 
-		const { attempts, quiz, thread } = store.getState();
-		expect(quiz).toBeNull();
+		const { attempts } = store.getState();
+		expect(pane(store)).toBe("results");
 		expect(attempts).toHaveLength(1);
 		expect(attempts[0]?.completedAt).toBe(NOW.toISOString());
 		expect(attempts[0]?.answers.filter((a) => a.correct)).toHaveLength(4);
-		expect(thread.at(-1)).toMatchObject({
-			kind: "quiz-results",
-			attemptIndex: 0,
+		expect(store.getState().thread).toBe(thread);
+	});
+
+	it("returns from the results to the lesson, and can reopen them", () => {
+		const store = storeAfterLesson();
+		takeQuiz(store);
+		store.getState().closeResults();
+		expect(pane(store)).toBe("lesson");
+		store.getState().openResults();
+		expect(pane(store)).toBe("results");
+	});
+
+	it("has no results to open before the first attempt", () => {
+		const store = storeAfterLesson();
+		store.getState().openResults();
+		expect(pane(store)).toBe("lesson");
+	});
+
+	it("goes back to the lesson to review a topic, re-posting its step", () => {
+		const store = storeAfterLesson();
+		takeQuiz(store, ["moons"]);
+		const length = store.getState().thread.length;
+
+		store.getState().reviewTopic("moons");
+
+		expect(pane(store)).toBe("lesson");
+		expect(store.getState().thread).toHaveLength(length + 1);
+		expect(store.getState().thread.at(-1)).toMatchObject({
+			kind: "lesson",
+			stepId: "motion-and-moons",
 		});
+		expect(store.getState().view.mode).toBe("sizes");
 	});
 
 	it("tailors the next quiz to the topics missed, and shows the learner improving", () => {
 		const store = storeAfterLesson();
 		takeQuiz(store, ["motion", "moons"]);
-		expect(focusTopics(store.getState().attempts).sort()).toEqual(
-			["moons", "motion"].sort(),
-		);
+		expect(focusTopics(store.getState().attempts).sort()).toEqual([
+			"moons",
+			"motion",
+		]);
 
+		// A retake can be started straight from the results.
 		store.getState().startQuiz();
+		expect(pane(store)).toBe("quiz");
 		const topics = store.getState().quiz?.questions.map((q) => q.topic) ?? [];
 		expect(topics.filter((topic) => topic === "motion")).toHaveLength(2);
 		expect(topics.filter((topic) => topic === "moons")).toHaveLength(2);
@@ -180,30 +219,27 @@ describe("finishing", () => {
 			store.getState().advanceQuiz();
 		}
 		const { attempts } = store.getState();
+		expect(attempts).toHaveLength(2);
 		expect(topicMastery(attempts.slice(0, 1), "motion")).toBe(0);
 		expect(topicMastery(attempts, "motion")).toBeCloseTo(2 / 3);
-		expect(store.getState().thread.at(-1)).toMatchObject({ attemptIndex: 1 });
 	});
 });
 
 describe("saved progress", () => {
-	it("survives a reload, returning the learner to the end of the lesson with their results", () => {
+	it("survives a reload, returning the learner to the end of the lesson with their history", () => {
 		const storage = createMemoryStorage();
 		const before = storeAfterLesson(storage);
 		takeQuiz(before, ["size"]);
 
 		const after = createAppStore({ storage });
-		const { attempts, lessonCompleted, thread, stepIndex, quiz } =
-			after.getState();
+		const { attempts, lessonCompleted, thread, stepIndex } = after.getState();
 		expect(lessonCompleted).toBe(true);
 		expect(attempts).toEqual(before.getState().attempts);
 		expect(stepIndex).toBe(LESSON_STEPS.length - 1);
-		expect(thread).toHaveLength(LESSON_STEPS.length + 1);
-		expect(thread.at(-1)).toMatchObject({
-			kind: "quiz-results",
-			attemptIndex: 0,
-		});
-		expect(quiz).toBeNull();
+		expect(thread).toHaveLength(LESSON_STEPS.length);
+		expect(pane(after)).toBe("lesson");
+		after.getState().openResults();
+		expect(pane(after)).toBe("results");
 	});
 
 	it("does not save a quiz that was abandoned part-way", () => {
@@ -213,7 +249,7 @@ describe("saved progress", () => {
 		before.getState().answerQuestion(current(before).question.correct);
 
 		const after = createAppStore({ storage });
-		expect(after.getState().quiz).toBeNull();
+		expect(pane(after)).toBe("lesson");
 		expect(after.getState().attempts).toEqual([]);
 	});
 
@@ -227,14 +263,13 @@ describe("saved progress", () => {
 		const storage = createMemoryStorage();
 		const store = storeAfterLesson(storage);
 		takeQuiz(store, ["size"]);
-		store.getState().startQuiz();
 
 		store.getState().resetProgress();
 
 		const state = store.getState();
 		expect(state.attempts).toEqual([]);
 		expect(state.lessonCompleted).toBe(false);
-		expect(state.quiz).toBeNull();
+		expect(pane(store)).toBe("lesson");
 		expect(state.thread).toHaveLength(1);
 		expect(state.stepIndex).toBe(0);
 		expect(state.view).toEqual(INITIAL_VIEW_STATE);

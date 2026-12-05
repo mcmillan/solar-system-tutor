@@ -15,7 +15,11 @@ export type PresentedQuestion = {
 };
 
 export type QuizSlice = {
-	/** The quiz in progress, or null when none is. */
+	/**
+	 * The quiz in progress, or null when none is. While one runs it takes over
+	 * the right-hand pane, so the lesson cannot be consulted, and the diagram
+	 * is locked.
+	 */
 	quiz: {
 		questions: PresentedQuestion[];
 		/** Index of the question currently on screen. */
@@ -23,108 +27,103 @@ export type QuizSlice = {
 		/** Answers so far: one per question up to and including `position`. */
 		answers: AnswerRecord[];
 	} | null;
+	/** True while the right-hand pane shows the latest attempt's results. */
+	showingResults: boolean;
 
-	/**
-	 * Starts a quiz tailored to the learner's history. While it runs, the
-	 * diagram is locked to a neutral view so answers cannot be looked up.
-	 */
+	/** Starts a quiz tailored to the learner's history. */
 	startQuiz: () => void;
 	/** Records the answer to the current question and reveals the result. */
 	answerQuestion: (option: string) => void;
-	/** Moves to the next question, or finishes the quiz after the last one. */
+	/** Moves to the next question, or to the results after the last one. */
 	advanceQuiz: () => void;
+	/** Abandons the quiz in progress. Nothing about it is recorded. */
+	leaveQuiz: () => void;
+	/** Shows the latest attempt's results, if there has been an attempt. */
+	openResults: () => void;
+	/** Returns from the results to the lesson. */
+	closeResults: () => void;
 };
 
 export const createQuizSlice =
 	(rng: Rng, now: () => Date): SliceCreator<QuizSlice> =>
-	(set, get) => {
-		const postQuestion = (questions: PresentedQuestion[], position: number) => {
-			const question = questions[position];
-			if (!question) return;
-			get().postItem({
-				kind: "quiz-question",
-				question,
-				number: position + 1,
-				total: questions.length,
-				chosen: null,
-			});
-		};
+	(set, get) => ({
+		quiz: null,
+		showingResults: false,
 
-		return {
-			quiz: null,
+		startQuiz: () => {
+			const state = get();
+			if (state.quiz || state.asking || !selectLessonComplete(state)) return;
 
-			startQuiz: () => {
-				const state = get();
-				if (state.quiz || state.asking || !selectLessonComplete(state)) return;
-
-				const questions = selectQuestions(
-					QUESTION_BANK,
-					state.attempts,
-					rng,
-				).map((question) => ({
+			const questions = selectQuestions(QUESTION_BANK, state.attempts, rng).map(
+				(question) => ({
 					id: question.id,
 					topic: question.topic,
 					prompt: question.prompt,
 					options: shuffle([question.correct, ...question.distractors], rng),
-				}));
+				}),
+			);
+			set({
+				quiz: { questions, position: 0, answers: [] },
+				showingResults: false,
+			});
+			// A neutral diagram, so that it gives nothing away.
+			state.resetView();
+		},
 
-				set({ quiz: { questions, position: 0, answers: [] } });
-				state.resetView();
-				postQuestion(questions, 0);
-			},
+		answerQuestion: (option) => {
+			const { quiz } = get();
+			if (!quiz || quiz.answers.length > quiz.position) return;
+			const presented = quiz.questions[quiz.position];
+			const question = presented && QUESTIONS_BY_ID.get(presented.id);
+			if (!presented || !question || !presented.options.includes(option)) {
+				return;
+			}
 
-			answerQuestion: (option) => {
-				const { quiz } = get();
-				if (!quiz || quiz.answers.length > quiz.position) return;
-				const presented = quiz.questions[quiz.position];
-				const question = presented && QUESTIONS_BY_ID.get(presented.id);
-				if (!presented || !question || !presented.options.includes(option)) {
-					return;
-				}
+			const answer: AnswerRecord = {
+				questionId: question.id,
+				topic: question.topic,
+				chosen: option,
+				correct: option === question.correct,
+			};
+			set({ quiz: { ...quiz, answers: [...quiz.answers, answer] } });
+			// With the answer in, it is safe to show what the question was about.
+			get().highlight(question.bodies);
+		},
 
-				const answer: AnswerRecord = {
-					questionId: question.id,
-					topic: question.topic,
-					chosen: option,
-					correct: option === question.correct,
-				};
-				set((state) => ({
-					quiz: { ...quiz, answers: [...quiz.answers, answer] },
-					thread: state.thread.map((item) =>
-						item.kind === "quiz-question" &&
-						item.question === presented &&
-						item.chosen === null
-							? { ...item, chosen: option }
-							: item,
-					),
-				}));
-				// With the answer in, it is safe to show what the question was about.
-				get().highlight(question.bodies);
-			},
+		advanceQuiz: () => {
+			const { quiz } = get();
+			if (!quiz || quiz.answers.length <= quiz.position) return;
+			get().resetView();
 
-			advanceQuiz: () => {
-				const { quiz } = get();
-				if (!quiz || quiz.answers.length <= quiz.position) return;
-				get().resetView();
+			const next = quiz.position + 1;
+			if (next < quiz.questions.length) {
+				set({ quiz: { ...quiz, position: next } });
+				return;
+			}
+			get().recordAttempt({
+				completedAt: now().toISOString(),
+				answers: quiz.answers,
+			});
+			set({ quiz: null, showingResults: true });
+		},
 
-				const next = quiz.position + 1;
-				if (next < quiz.questions.length) {
-					set({ quiz: { ...quiz, position: next } });
-					postQuestion(quiz.questions, next);
-					return;
-				}
+		leaveQuiz: () => {
+			if (!get().quiz) return;
+			set({ quiz: null });
+			get().resetView();
+		},
 
-				get().recordAttempt({
-					completedAt: now().toISOString(),
-					answers: quiz.answers,
-				});
-				set({ quiz: null });
-				get().postItem({
-					kind: "quiz-results",
-					attemptIndex: get().attempts.length - 1,
-				});
-			},
-		};
-	};
+		openResults: () => {
+			if (get().attempts.length > 0 && !get().quiz) {
+				set({ showingResults: true });
+			}
+		},
+
+		closeResults: () => set({ showingResults: false }),
+	});
 
 export const selectQuizActive = (state: Store) => state.quiz !== null;
+
+/** Which view the right-hand pane shows. */
+export const selectPane = (state: Store): "lesson" | "quiz" | "results" =>
+	state.quiz ? "quiz" : state.showingResults ? "results" : "lesson";
