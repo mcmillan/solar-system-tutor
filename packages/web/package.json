@@ -1,5 +1,5 @@
 {
-	"name": "@inkling/web",
+	"name": "@inkling-exercise/web",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -9,7 +9,7 @@
 		"typecheck": "tsc -p tsconfig.json"
 	},
 	"dependencies": {
-		"@inkling/shared": "workspace:*",
+		"@inkling-exercise/shared": "workspace:*",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"
 	},

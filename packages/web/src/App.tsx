@@ -1,4 +1,4 @@
-import type { HealthResponse } from "@inkling/shared";
+import type { HealthResponse } from "@inkling-exercise/shared";
 import { useEffect, useState } from "react";
 
 type ServerStatus = "checking" | "unreachable" | HealthResponse;

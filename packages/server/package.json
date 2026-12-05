@@ -1,5 +1,5 @@
 {
-	"name": "@inkling/server",
+	"name": "@inkling-exercise/server",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -9,7 +9,7 @@
 	},
 	"dependencies": {
 		"@hono/node-server": "^2.1.11",
-		"@inkling/shared": "workspace:*",
+		"@inkling-exercise/shared": "workspace:*",
 		"hono": "^4.13.23"
 	}
 }

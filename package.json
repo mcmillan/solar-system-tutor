@@ -8,8 +8,8 @@
 	},
 	"scripts": {
 		"dev": "pnpm -r --parallel dev",
-		"build": "pnpm --filter @inkling/web build",
-		"start": "pnpm --filter @inkling/server start",
+		"build": "pnpm --filter @inkling-exercise/web build",
+		"start": "pnpm --filter @inkling-exercise/server start",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"typecheck": "pnpm -r typecheck",
