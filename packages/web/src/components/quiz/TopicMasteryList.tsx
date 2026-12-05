@@ -18,7 +18,7 @@ export function TopicMasteryList({ topics }: { topics: TopicProgress[] }) {
 					<TopicRow key={progress.topic} progress={progress} />
 				))}
 			</ul>
-			<p className="mt-2 text-slate-500 text-xs">
+			<p className="mt-2 text-slate-400 text-xs">
 				Mastery is the share you got right of your last {MASTERY_WINDOW} answers
 				on a topic.
 			</p>
@@ -65,7 +65,7 @@ function Change({
 }) {
 	if (mastery === null || previous === null) return null;
 	const delta = percent(mastery) - percent(previous);
-	if (delta === 0) return <span className="text-slate-500">no change</span>;
+	if (delta === 0) return <span className="text-slate-400">no change</span>;
 	return delta > 0 ? (
 		<span className="text-emerald-300">▲ up {delta} points</span>
 	) : (

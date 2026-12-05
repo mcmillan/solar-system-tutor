@@ -38,7 +38,7 @@ export function ScoreTrend({
 								// A sliver even for zero, so every attempt is visible.
 								style={{ height: `${Math.max((score / total) * 100, 4)}%` }}
 							/>
-							<span className="text-[10px] text-slate-500">{index + 1}</span>
+							<span className="text-[10px] text-slate-400">{index + 1}</span>
 						</li>
 					);
 				})}

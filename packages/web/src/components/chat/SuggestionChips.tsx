@@ -17,7 +17,7 @@ export function SuggestionChips({ quiet }: { quiet: boolean }) {
 	if (quiet) {
 		return (
 			<div className="flex gap-2 text-xs">
-				<span id="suggestions-label" className="shrink-0 text-slate-500">
+				<span id="suggestions-label" className="shrink-0 text-slate-400">
 					Or ask:
 				</span>
 				<ul aria-labelledby="suggestions-label" className="space-y-1">

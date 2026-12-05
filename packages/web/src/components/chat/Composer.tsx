@@ -26,7 +26,7 @@ export function Composer() {
 				placeholder="Ask about the solar system…"
 				maxLength={MAX_QUESTION_LENGTH}
 				autoComplete="off"
-				className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm placeholder:text-slate-500 focus:border-amber-300 focus:outline-none"
+				className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
 			/>
 			<button
 				type="submit"
