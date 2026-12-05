@@ -1,5 +1,7 @@
+import type { ChatMessage } from "@inkling-exercise/shared";
 import { INITIAL_VIEW_STATE } from "@inkling-exercise/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { StreamChat } from "../api/chat.ts";
 import { LESSON_STEPS } from "../content/lessonSteps.ts";
 import { QUESTIONS_BY_ID } from "../content/questionBank.ts";
 import { createMemoryStorage } from "../utils/memoryStorage.ts";
@@ -10,11 +12,16 @@ import { selectPane } from "./quizSlice.ts";
 
 const NOW = new Date("2026-12-05T12:00:00.000Z");
 
-function storeAfterLesson(storage = createMemoryStorage(), seed = 1) {
+function storeAfterLesson(
+	storage = createMemoryStorage(),
+	seed = 1,
+	streamChat?: StreamChat,
+) {
 	const store = createAppStore({
 		rng: seededRng(seed),
 		now: () => NOW,
 		storage,
+		...(streamChat && { streamChat }),
 	});
 	while (!store.getState().lessonCompleted) store.getState().continueLesson();
 	return store;
@@ -182,19 +189,64 @@ describe("finishing", () => {
 		expect(pane(store)).toBe("lesson");
 	});
 
-	it("goes back to the lesson to review a topic, re-posting its step", () => {
-		const store = storeAfterLesson();
+	it("has the tutor re-explain a missed topic, back in the lesson", async () => {
+		const requests: ChatMessage[][] = [];
+		const store = storeAfterLesson(
+			createMemoryStorage(),
+			1,
+			async function* (messages) {
+				requests.push(messages);
+				yield {
+					type: "text",
+					text: "Think of moons as company the giants keep.",
+				};
+				yield {
+					type: "done",
+					stopReason: "end_turn",
+					content: [{ type: "text" }],
+				};
+			},
+		);
 		takeQuiz(store, ["moons"]);
-		const length = store.getState().thread.length;
+		const missed = store
+			.getState()
+			.attempts[0]?.answers.find((a) => !a.correct);
+		const question = QUESTIONS_BY_ID.get(missed?.questionId ?? "");
 
-		store.getState().reviewTopic("moons");
+		await store.getState().reviewTopic("moons");
 
 		expect(pane(store)).toBe("lesson");
-		expect(store.getState().thread).toHaveLength(length + 1);
-		expect(store.getState().thread.at(-1)).toMatchObject({
-			kind: "lesson",
-			stepId: "motion-and-moons",
-		});
+		expect(store.getState().thread.slice(-2)).toMatchObject([
+			{ kind: "user", text: "Help me brush up on moons and rings" },
+			{
+				kind: "tutor",
+				text: "Think of moons as company the giants keep.",
+				status: "done",
+			},
+		]);
+		// The tutor is told what was missed and how the lesson put it.
+		const sent = requests[0]?.[0]?.content as string;
+		expect(sent).toContain("<app_state>");
+		expect(sent).toContain("<review_request>\nTopic: Moons and rings");
+		expect(sent).toContain(
+			`"${question?.prompt}" They answered "${missed?.chosen}". The right answer is "${question?.correct}".`,
+		);
+		expect(sent).toContain("> The farther a planet is from the Sun");
+	});
+
+	it("falls back to the lesson step when the tutor cannot answer", async () => {
+		const store = storeAfterLesson();
+		takeQuiz(store, ["moons"]);
+		vi.spyOn(console, "error").mockImplementation(() => {});
+
+		await store.getState().reviewTopic("moons");
+
+		expect(pane(store)).toBe("lesson");
+		expect(store.getState().thread.slice(-3)).toMatchObject([
+			{ kind: "user", text: "Help me brush up on moons and rings" },
+			{ kind: "tutor", status: "error" },
+			{ kind: "lesson", stepId: "motion-and-moons" },
+		]);
 		expect(store.getState().view.mode).toBe("sizes");
 	});
 

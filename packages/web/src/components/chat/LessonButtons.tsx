@@ -41,7 +41,8 @@ export function QuizButton() {
 				<button
 					type="button"
 					onClick={openResults}
-					className="block w-full rounded text-center text-slate-400 text-xs underline decoration-slate-700 underline-offset-2 transition-colors hover:text-white"
+					disabled={asking}
+					className="block w-full rounded text-center text-slate-400 text-xs underline decoration-slate-700 underline-offset-2 transition-colors enabled:hover:text-white disabled:opacity-50"
 				>
 					See your latest results
 				</button>

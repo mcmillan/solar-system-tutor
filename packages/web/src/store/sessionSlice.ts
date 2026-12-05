@@ -8,6 +8,11 @@ import {
 } from "@inkling-exercise/shared";
 import type { StreamChat } from "../api/chat.ts";
 import { LESSON_STEPS, type LessonStep } from "../content/lessonSteps.ts";
+import { QUESTIONS_BY_ID } from "../content/questionBank.ts";
+import {
+	formatReviewRequest,
+	reviewRequestLabel,
+} from "../utils/quiz/reviewRequest.ts";
 import type { SliceCreator, Store } from "./index.ts";
 import { runViewCommands } from "./viewCommands.ts";
 
@@ -48,10 +53,12 @@ export type SessionSlice = {
 	/** Shows the next lesson step and sets up its view. No-op on the last step. */
 	continueLesson: () => void;
 	/**
-	 * Returns to the lesson and shows the step that teaches a topic again, at
-	 * the end of the thread, with its view. Used to brush up after a quiz.
+	 * Returns to the lesson and has the tutor explain a topic afresh, in a
+	 * different way from the lesson, addressing what the learner got wrong in
+	 * their latest quiz. If the tutor cannot answer, the lesson step for the
+	 * topic is shown again instead.
 	 */
-	reviewTopic: (topic: TopicId) => void;
+	reviewTopic: (topic: TopicId) => Promise<void>;
 	/**
 	 * Rebuilds the thread from saved progress after a reload: a learner who
 	 * had finished the lesson returns to its end.
@@ -139,6 +146,113 @@ export const createSessionSlice =
 			}
 		};
 
+		/**
+		 * Sends one message to the tutor and streams its answer into the thread,
+		 * running any diagram tools it calls along the way. `shown` is what the
+		 * learner sees as their message; `message` is what the tutor is sent.
+		 * Resolves to whether the tutor answered.
+		 */
+		const runTutorTurn = async (
+			shown: string,
+			message: string,
+		): Promise<boolean> => {
+			const { stepIndex, tutorHistory } = get();
+			const step = LESSON_STEPS[stepIndex] as LessonStep;
+			const history =
+				tutorHistory.length >= HISTORY_RESTART_AT ? [] : tutorHistory;
+
+			postItem({ kind: "user", text: shown });
+			const replyId = postItem({
+				kind: "tutor",
+				text: "",
+				status: "streaming",
+			});
+			set({ asking: true });
+
+			let messages: ChatMessage[] = [
+				...history,
+				{
+					role: "user",
+					content: formatUserTurn(message, {
+						stepNumber: stepIndex + 1,
+						stepCount: LESSON_STEPS.length,
+						stepTitle: step.title,
+						diagram: describeView(get().view),
+					}),
+				},
+			];
+
+			try {
+				for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+					const calls: ToolCall[] = [];
+					let done: (ChatEvent & { type: "done" }) | null = null;
+
+					// Separate what the tutor says before and after using tools.
+					updateTutorItem(replyId, (item) => ({
+						text: item.text && round > 0 ? `${item.text}\n\n` : item.text,
+					}));
+
+					for await (const event of streamChat(messages)) {
+						if (event.type === "text") {
+							updateTutorItem(replyId, (item) => ({
+								text: item.text + event.text,
+							}));
+						} else if (event.type === "tool_use") {
+							calls.push(event);
+						} else if (event.type === "done") {
+							done = event;
+						} else {
+							throw new TutorError(event.message);
+						}
+					}
+					if (!done) {
+						throw new TutorError("The tutor's reply was cut off.");
+					}
+
+					messages = [
+						...messages,
+						{ role: "assistant", content: done.content },
+					];
+
+					if (done.stopReason === "refusal") {
+						updateTutorItem(replyId, (item) => ({
+							text: item.text.trim() || REFUSAL_TEXT,
+						}));
+					}
+					if (done.stopReason !== "tool_use" || calls.length === 0) break;
+
+					// All results go back together in a single user message.
+					messages = [
+						...messages,
+						{ role: "user", content: calls.map(runTool) },
+					];
+				}
+
+				updateTutorItem(replyId, (item) => ({
+					text: item.text.trim() || DIAGRAM_ONLY_TEXT,
+					status: "done",
+				}));
+				set({ tutorHistory: messages });
+				return true;
+			} catch (error) {
+				// The history is left as it was, so the failed turn is forgotten
+				// and the next question starts from a consistent conversation.
+				const message =
+					error instanceof TutorError
+						? error.message
+						: "Something went wrong while asking the tutor.";
+				updateTutorItem(replyId, (item) => ({
+					text: item.text.trim()
+						? `${item.text.trim()}\n\n${message}`
+						: message,
+					status: "error",
+				}));
+				return false;
+			} finally {
+				set({ asking: false });
+			}
+		};
+
 		return {
 			...initialSession(),
 
@@ -152,14 +266,32 @@ export const createSessionSlice =
 				if (nextIndex === LESSON_STEPS.length - 1) get().markLessonCompleted();
 			},
 
-			reviewTopic: (topic) => {
-				const step = LESSON_STEPS.find((candidate) =>
-					candidate.topics.includes(topic),
+			reviewTopic: async (topic) => {
+				const { quiz, asking, attempts } = get();
+				if (quiz || asking) return;
+				const steps = LESSON_STEPS.filter((step) =>
+					step.topics.includes(topic),
 				);
-				if (!step || get().quiz) return;
+				const missed = (attempts.at(-1)?.answers ?? []).filter(
+					(answer) => answer.topic === topic && !answer.correct,
+				);
+
 				get().closeResults();
-				postItem({ kind: "lesson", stepId: step.id });
-				runViewCommands(store, step.commands);
+				const answered = await runTutorTurn(
+					reviewRequestLabel(topic),
+					formatReviewRequest(
+						topic,
+						missed,
+						QUESTIONS_BY_ID,
+						steps.map((step) => step.text),
+					),
+				);
+				// Without the tutor, the lesson's own explanation is the next best.
+				const [step] = steps;
+				if (!answered && step) {
+					postItem({ kind: "lesson", stepId: step.id });
+					runViewCommands(store, step.commands);
+				}
 			},
 
 			restoreSession: () => {
@@ -177,100 +309,7 @@ export const createSessionSlice =
 			askQuestion: async (text) => {
 				const question = text.trim();
 				if (!question || get().asking || get().quiz) return;
-
-				const { stepIndex, tutorHistory } = get();
-				const step = LESSON_STEPS[stepIndex] as LessonStep;
-				const history =
-					tutorHistory.length >= HISTORY_RESTART_AT ? [] : tutorHistory;
-
-				postItem({ kind: "user", text: question });
-				const replyId = postItem({
-					kind: "tutor",
-					text: "",
-					status: "streaming",
-				});
-				set({ asking: true });
-
-				let messages: ChatMessage[] = [
-					...history,
-					{
-						role: "user",
-						content: formatUserTurn(question, {
-							stepNumber: stepIndex + 1,
-							stepCount: LESSON_STEPS.length,
-							stepTitle: step.title,
-							diagram: describeView(get().view),
-						}),
-					},
-				];
-
-				try {
-					for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-						const calls: ToolCall[] = [];
-						let done: (ChatEvent & { type: "done" }) | null = null;
-
-						// Separate what the tutor says before and after using tools.
-						updateTutorItem(replyId, (item) => ({
-							text: item.text && round > 0 ? `${item.text}\n\n` : item.text,
-						}));
-
-						for await (const event of streamChat(messages)) {
-							if (event.type === "text") {
-								updateTutorItem(replyId, (item) => ({
-									text: item.text + event.text,
-								}));
-							} else if (event.type === "tool_use") {
-								calls.push(event);
-							} else if (event.type === "done") {
-								done = event;
-							} else {
-								throw new TutorError(event.message);
-							}
-						}
-						if (!done) {
-							throw new TutorError("The tutor's reply was cut off.");
-						}
-
-						messages = [
-							...messages,
-							{ role: "assistant", content: done.content },
-						];
-
-						if (done.stopReason === "refusal") {
-							updateTutorItem(replyId, (item) => ({
-								text: item.text.trim() || REFUSAL_TEXT,
-							}));
-						}
-						if (done.stopReason !== "tool_use" || calls.length === 0) break;
-
-						// All results go back together in a single user message.
-						messages = [
-							...messages,
-							{ role: "user", content: calls.map(runTool) },
-						];
-					}
-
-					updateTutorItem(replyId, (item) => ({
-						text: item.text.trim() || DIAGRAM_ONLY_TEXT,
-						status: "done",
-					}));
-					set({ tutorHistory: messages });
-				} catch (error) {
-					// The history is left as it was, so the failed turn is forgotten
-					// and the next question starts from a consistent conversation.
-					const message =
-						error instanceof TutorError
-							? error.message
-							: "Something went wrong while asking the tutor.";
-					updateTutorItem(replyId, (item) => ({
-						text: item.text.trim()
-							? `${item.text.trim()}\n\n${message}`
-							: message,
-						status: "error",
-					}));
-				} finally {
-					set({ asking: false });
-				}
+				await runTutorTurn(question, question);
 			},
 		};
 	};

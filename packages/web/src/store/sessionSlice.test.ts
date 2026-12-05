@@ -81,17 +81,6 @@ describe("the lesson", () => {
 		store.getState().continueLesson();
 		expect(store.getState().lessonCompleted).toBe(true);
 	});
-
-	it("shows the step for a topic again, to brush up", () => {
-		for (let i = 0; i < 5; i++) store.getState().continueLesson();
-		store.getState().reviewTopic("atmosphere");
-		const { thread, stepIndex, view } = store.getState();
-		expect(thread.at(-1)).toMatchObject({ kind: "lesson", stepId: "rocky" });
-		expect(thread).toHaveLength(7);
-		expect(stepIndex).toBe(5);
-		expect(view.mode).toBe("orbit");
-		expect(view.highlighted).toEqual(["mercury", "venus", "earth", "mars"]);
-	});
 });
 
 describe("askQuestion", () => {
