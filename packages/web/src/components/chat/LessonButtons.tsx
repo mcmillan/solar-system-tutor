@@ -1,5 +1,8 @@
 import { useStore } from "../../store/index.ts";
 
+const PRIMARY =
+	"w-full rounded-lg bg-amber-300 px-4 py-2.5 font-medium text-slate-950 text-sm transition-colors enabled:hover:bg-amber-200 disabled:opacity-50";
+
 /** Moves the lesson on to its next step. */
 export function ContinueButton() {
 	const continueLesson = useStore((s) => s.continueLesson);
@@ -10,7 +13,7 @@ export function ContinueButton() {
 			type="button"
 			onClick={continueLesson}
 			disabled={asking}
-			className="w-full rounded-lg bg-amber-300 px-4 py-2.5 font-medium text-slate-950 text-sm transition-colors enabled:hover:bg-amber-200 disabled:opacity-50"
+			className={PRIMARY}
 		>
 			Continue
 		</button>
@@ -19,13 +22,17 @@ export function ContinueButton() {
 
 /** Starts the quiz. Offered once the lesson is finished. */
 export function QuizButton() {
+	const startQuiz = useStore((s) => s.startQuiz);
+	const asking = useStore((s) => s.asking);
+	const hasAttempt = useStore((s) => s.attempts.length > 0);
 	return (
 		<button
 			type="button"
-			disabled
-			className="w-full rounded-lg bg-slate-800 px-4 py-2.5 font-medium text-slate-500 text-sm"
+			onClick={startQuiz}
+			disabled={asking}
+			className={PRIMARY}
 		>
-			Take the quiz (arrives in a later milestone)
+			{hasAttempt ? "Retake the quiz" : "Take the quiz"}
 		</button>
 	);
 }
