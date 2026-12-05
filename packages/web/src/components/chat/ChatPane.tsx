@@ -9,12 +9,16 @@ import { SuggestionChips } from "./SuggestionChips.tsx";
 import { Thread } from "./Thread.tsx";
 
 /** The right pane during the lesson: the conversation and its controls. */
-export function ChatPane() {
+export function ChatPane({ focusTitle }: { focusTitle: boolean }) {
 	const lessonComplete = useStore(selectLessonComplete);
 
 	return (
 		<div className="flex h-full flex-col bg-slate-950">
-			<PaneHeader title="Solar System Tutor" aside={<ResetButton />}>
+			<PaneHeader
+				title="Solar System Tutor"
+				aside={<ResetButton />}
+				focusOnMount={focusTitle}
+			>
 				<LessonProgress />
 			</PaneHeader>
 			<Thread />

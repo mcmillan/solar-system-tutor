@@ -33,10 +33,10 @@ export function ResetButton() {
 			className={`rounded px-1.5 py-0.5 text-xs transition-colors ${
 				confirming
 					? "bg-rose-950/60 text-rose-200"
-					: "text-slate-500 hover:text-slate-300"
+					: "text-slate-400 hover:text-slate-300"
 			}`}
 		>
-			{confirming ? "Press again to erase progress" : "Start over"}
+			{confirming ? "Press again to erase" : "Start over"}
 		</button>
 	);
 }

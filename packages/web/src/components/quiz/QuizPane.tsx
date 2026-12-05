@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useStore } from "../../store/index.ts";
 import { PaneFooter, PaneHeader, PRIMARY_BUTTON } from "../PaneChrome.tsx";
 import { QuizQuestion } from "./QuizQuestion.tsx";
@@ -6,10 +7,19 @@ import { QuizQuestion } from "./QuizQuestion.tsx";
  * The right pane while a quiz runs: one question at a time and nothing else,
  * so the lesson cannot be consulted.
  */
-export function QuizPane() {
+export function QuizPane({ focusTitle }: { focusTitle: boolean }) {
 	const quiz = useStore((s) => s.quiz);
 	const advanceQuiz = useStore((s) => s.advanceQuiz);
 	const leaveQuiz = useStore((s) => s.leaveQuiz);
+
+	// Answering disables the options, which would otherwise drop keyboard
+	// focus: send it on to the button that moves the quiz forward.
+	const nextButton = useRef<HTMLButtonElement>(null);
+	const answeredCount = quiz?.answers.length ?? 0;
+	useEffect(() => {
+		if (answeredCount > 0) nextButton.current?.focus();
+	}, [answeredCount]);
+
 	if (!quiz) return null;
 
 	const { questions, position, answers } = quiz;
@@ -23,17 +33,18 @@ export function QuizPane() {
 		<div className="flex h-full flex-col bg-slate-950">
 			<PaneHeader
 				title="Quiz"
+				focusOnMount={focusTitle}
 				aside={
 					<button
 						type="button"
 						onClick={leaveQuiz}
-						className="rounded px-1.5 py-0.5 text-slate-500 text-xs transition-colors hover:text-slate-300"
+						className="rounded px-1.5 py-0.5 text-slate-400 text-xs transition-colors hover:text-slate-300"
 					>
 						Leave quiz
 					</button>
 				}
 			>
-				<div className="flex items-center gap-3">
+				<div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
 					<div
 						role="progressbar"
 						aria-label="Quiz progress"
@@ -41,7 +52,7 @@ export function QuizPane() {
 						aria-valuemax={total}
 						aria-valuenow={number}
 						aria-valuetext={`Question ${number} of ${total}`}
-						className="h-1 w-24 overflow-hidden rounded-full bg-slate-800"
+						className="hidden h-1 w-24 overflow-hidden rounded-full bg-slate-800 sm:block"
 					>
 						<div
 							className="h-full rounded-full bg-amber-300 transition-[width] duration-500"
@@ -59,12 +70,14 @@ export function QuizPane() {
 				<QuizQuestion
 					key={question.id}
 					question={question}
+					focusOnMount={position > 0}
 					chosen={answers[position]?.chosen ?? null}
 				/>
 			</div>
 
 			<PaneFooter>
 				<button
+					ref={nextButton}
 					type="button"
 					onClick={advanceQuiz}
 					disabled={!answered}

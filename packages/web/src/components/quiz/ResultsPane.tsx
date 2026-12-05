@@ -19,7 +19,7 @@ import { TopicMasteryList } from "./TopicMasteryList.tsx";
  * The right pane after a quiz: the latest attempt's score, how it compares
  * with earlier attempts, and what to brush up on.
  */
-export function ResultsPane() {
+export function ResultsPane({ focusTitle }: { focusTitle: boolean }) {
 	const attempts = useStore((s) => s.attempts);
 	const startQuiz = useStore((s) => s.startQuiz);
 	const closeResults = useStore((s) => s.closeResults);
@@ -28,15 +28,17 @@ export function ResultsPane() {
 
 	return (
 		<div className="flex h-full flex-col bg-slate-950">
-			<PaneHeader title="Your results">
-				<span className="text-slate-400 text-xs">Attempt {summary.number}</span>
+			<PaneHeader title="Your results" focusOnMount={focusTitle}>
+				<span className="shrink-0 whitespace-nowrap text-slate-400 text-xs">
+					Attempt {summary.number}
+				</span>
 			</PaneHeader>
 
 			<div className="min-h-0 flex-1 animate-fade-in space-y-5 overflow-y-auto px-4 py-5">
 				<section aria-label="Score">
 					<p className="font-semibold text-4xl text-white tabular-nums">
 						{summary.score}
-						<span className="text-slate-500"> / {summary.total}</span>
+						<span className="text-slate-400"> / {summary.total}</span>
 					</p>
 					<Comparison summary={summary} />
 				</section>

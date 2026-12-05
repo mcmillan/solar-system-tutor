@@ -1,4 +1,5 @@
 import { TOPICS } from "@inkling-exercise/shared";
+import { useEffect, useRef } from "react";
 import { QUESTIONS_BY_ID } from "../../content/questionBank.ts";
 import { useStore } from "../../store/index.ts";
 import type { PresentedQuestion } from "../../store/quizSlice.ts";
@@ -10,8 +11,10 @@ import type { PresentedQuestion } from "../../store/quizSlice.ts";
 export function QuizQuestion({
 	question,
 	chosen,
+	focusOnMount,
 }: {
 	question: PresentedQuestion;
+	focusOnMount: boolean;
 	/** The option the learner chose, or null until they answer. */
 	chosen: string | null;
 }) {
@@ -20,10 +23,22 @@ export function QuizQuestion({
 	const answered = chosen !== null;
 	const wasCorrect = answered && chosen === details?.correct;
 
+	// Each question is a fresh mount. From the second one on, start keyboard
+	// and screen-reader users at the question itself; the first is reached
+	// from the pane's title, which takes focus when the quiz opens.
+	const heading = useRef<HTMLHeadingElement>(null);
+	useEffect(() => {
+		if (focusOnMount) heading.current?.focus();
+	}, [focusOnMount]);
+
 	return (
 		<article className="animate-fade-in">
-			<p className="text-slate-500 text-xs">{TOPICS[question.topic].label}</p>
-			<h2 className="mt-1 font-semibold text-lg text-white">
+			<p className="text-slate-400 text-xs">{TOPICS[question.topic].label}</p>
+			<h2
+				ref={heading}
+				tabIndex={-1}
+				className="mt-1 font-semibold text-lg text-white outline-none"
+			>
 				{question.prompt}
 			</h2>
 

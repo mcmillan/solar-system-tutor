@@ -8,7 +8,7 @@ export function LessonProgress() {
 	const current = stepIndex + 1;
 
 	return (
-		<div className="flex items-center gap-3">
+		<div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
 			<div
 				role="progressbar"
 				aria-label="Lesson progress"
@@ -16,7 +16,7 @@ export function LessonProgress() {
 				aria-valuemax={total}
 				aria-valuenow={current}
 				aria-valuetext={`Step ${current} of ${total}`}
-				className="h-1 w-24 overflow-hidden rounded-full bg-slate-800"
+				className="hidden h-1 w-24 overflow-hidden rounded-full bg-slate-800 sm:block"
 			>
 				<div
 					className="h-full rounded-full bg-amber-300 transition-[width] duration-500"

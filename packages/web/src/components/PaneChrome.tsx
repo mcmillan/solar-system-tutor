@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 /** Shared frame for the views that can occupy the right-hand pane. */
 
@@ -11,18 +11,35 @@ export const SECONDARY_BUTTON =
 export function PaneHeader({
 	title,
 	aside,
+	focusOnMount = false,
 	children,
 }: {
 	title: string;
+	/**
+	 * Moves keyboard and screen-reader focus to the title when the pane
+	 * appears, so that a change of view is announced and tabbing starts here.
+	 */
+	focusOnMount?: boolean;
 	/** A minor control shown beside the title. */
 	aside?: ReactNode;
 	/** Shown at the right-hand end, typically progress. */
 	children?: ReactNode;
 }) {
+	const heading = useRef<HTMLHeadingElement>(null);
+	useEffect(() => {
+		if (focusOnMount) heading.current?.focus();
+	}, [focusOnMount]);
+
 	return (
 		<header className="flex items-center justify-between gap-4 border-slate-800 border-b px-4 py-3">
-			<div className="flex items-baseline gap-3">
-				<h1 className="font-semibold">{title}</h1>
+			<div className="flex min-w-0 items-baseline gap-3 whitespace-nowrap">
+				<h1
+					ref={heading}
+					tabIndex={-1}
+					className="truncate font-semibold outline-none"
+				>
+					{title}
+				</h1>
 				{aside}
 			</div>
 			{children}
