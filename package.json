@@ -8,7 +8,7 @@
 	},
 	"scripts": {
 		"dev": "pnpm -r --parallel dev",
-		"build": "pnpm --filter @solar-system-tutor/web build",
+		"build": "pnpm -r build",
 		"start": "pnpm build && pnpm --filter @solar-system-tutor/server start",
 		"test": "vitest run",
 		"test:watch": "vitest",

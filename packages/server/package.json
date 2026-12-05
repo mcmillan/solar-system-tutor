@@ -4,6 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "node --watch --env-file-if-exists=.env src/index.ts",
+		"build": "vite build",
 		"start": "node --env-file-if-exists=.env src/index.ts",
 		"typecheck": "tsc -p tsconfig.json"
 	},
@@ -12,5 +13,8 @@
 		"@hono/node-server": "^2.1.11",
 		"@solar-system-tutor/shared": "workspace:*",
 		"hono": "^4.13.23"
+	},
+	"devDependencies": {
+		"vite": "^8.4.1"
 	}
 }
