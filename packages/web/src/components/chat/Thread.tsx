@@ -2,6 +2,8 @@ import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion.ts"
 import { useStickToBottom } from "../../hooks/useStickToBottom.ts";
 import { useStore } from "../../store/index.ts";
 import type { ThreadItem } from "../../store/sessionSlice.ts";
+import { QuizQuestionCard } from "../quiz/QuizQuestionCard.tsx";
+import { QuizResultsCard } from "../quiz/QuizResultsCard.tsx";
 import { LessonMessage } from "./LessonMessage.tsx";
 import { TutorMessage } from "./TutorMessage.tsx";
 import { UserMessage } from "./UserMessage.tsx";
@@ -9,11 +11,22 @@ import { UserMessage } from "./UserMessage.tsx";
 /** The scrolling conversation: lesson steps, questions and replies. */
 export function Thread() {
 	const thread = useStore((s) => s.thread);
-	// Changes as items are added and as a reply streams in.
+	// Changes as items are added, as a reply streams in, and as a quiz card
+	// reveals its answer.
 	const lastItem = thread.at(-1);
-	const trigger = `${thread.length}:${lastItem?.kind === "tutor" ? lastItem.text.length : 0}`;
+	const growth =
+		lastItem?.kind === "tutor"
+			? lastItem.text.length
+			: lastItem?.kind === "quiz-question" && lastItem.chosen
+				? 1
+				: 0;
+	const trigger = `${thread.length}:${growth}`;
 	const reducedMotion = usePrefersReducedMotion();
-	const ref = useStickToBottom<HTMLDivElement>(trigger, !reducedMotion);
+	const ref = useStickToBottom<HTMLDivElement>(trigger, {
+		smooth: !reducedMotion,
+		// A results card is tall: show its score rather than its last line.
+		showLastFromTop: lastItem?.kind === "quiz-results",
+	});
 
 	return (
 		<div
@@ -37,5 +50,9 @@ function ThreadEntry({ item }: { item: ThreadItem }) {
 			return <UserMessage text={item.text} />;
 		case "tutor":
 			return <TutorMessage text={item.text} status={item.status} />;
+		case "quiz-question":
+			return <QuizQuestionCard item={item} />;
+		case "quiz-results":
+			return <QuizResultsCard attemptIndex={item.attemptIndex} />;
 	}
 }
