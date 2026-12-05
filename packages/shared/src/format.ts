@@ -1,4 +1,4 @@
-import { type Body, KM_PER_AU } from "./bodies.ts";
+import type { Body } from "./bodies.ts";
 
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 const integer = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
@@ -15,14 +15,11 @@ export function formatYearLength(days: number): string {
 	return `${number.format(days / 365.25)} Earth years`;
 }
 
-/** A distance from the Sun, e.g. "5.2 AU (778 million km)". */
-export function formatDistance(au: number): string {
-	const millionKm = (au * KM_PER_AU) / 1_000_000;
-	const km =
-		millionKm >= 1000
-			? `${number.format(millionKm / 1000)} billion km`
-			: `${integer.format(millionKm)} million km`;
-	return `${number.format(au)} AU (${km})`;
+/** A distance in kilometres, e.g. "778 million km" or "4.5 billion km". */
+export function formatDistance(millionKm: number): string {
+	return millionKm >= 1000
+		? `${number.format(millionKm / 1000)} billion km`
+		: `${integer.format(millionKm)} million km`;
 }
 
 export function formatDiameter(body: Body): string {

@@ -43,7 +43,7 @@ describe("focusCamera", () => {
 		}
 	});
 
-	it("shows a few AU of context around a fixed-size dot", () => {
+	it("shows the neighbourhood around a fixed-size dot", () => {
 		const { bodies } = computeLayout("distance", "distance", 0);
 		const camera = focusCamera(bodies.earth, size);
 		const sun = toScreen(camera, size, bodies.sun.x, 0);

@@ -38,8 +38,8 @@ export type Body = {
 	kind: BodyKind;
 	/** Mean radius in kilometres. */
 	radiusKm: number;
-	/** Mean distance from the Sun in astronomical units (0 for the Sun). */
-	distanceAu: number;
+	/** Mean distance from the Sun in millions of kilometres (0 for the Sun). */
+	distanceMillionKm: number;
 	/** Mass relative to Earth. */
 	massEarths: number;
 	/** What the body is mostly made of. */
@@ -62,7 +62,6 @@ export type Body = {
 };
 
 export const EARTH_RADIUS_KM = 6371;
-export const KM_PER_AU = 149_597_871;
 
 export const BODIES: Record<BodyId, Body> = {
 	sun: {
@@ -70,7 +69,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Sun",
 		kind: "star",
 		radiusKm: 695_700,
-		distanceAu: 0,
+		distanceMillionKm: 0,
 		massEarths: 333_000,
 		composition: "Hot plasma: about 73% hydrogen and 25% helium by mass",
 		atmosphere:
@@ -93,7 +92,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Mercury",
 		kind: "terrestrial",
 		radiusKm: 2439.7,
-		distanceAu: 0.387,
+		distanceMillionKm: 57.9,
 		massEarths: 0.055,
 		composition: "Rock with a very large iron core",
 		atmosphere: "Almost none: a very thin exosphere",
@@ -115,7 +114,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Venus",
 		kind: "terrestrial",
 		radiusKm: 6051.8,
-		distanceAu: 0.723,
+		distanceMillionKm: 108.2,
 		massEarths: 0.815,
 		composition: "Rock with an iron core, very similar to Earth",
 		atmosphere: "Very thick carbon dioxide with clouds of sulphuric acid",
@@ -137,7 +136,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Earth",
 		kind: "terrestrial",
 		radiusKm: 6371,
-		distanceAu: 1,
+		distanceMillionKm: 149.6,
 		massEarths: 1,
 		composition: "Rock with an iron core; 71% of the surface is liquid water",
 		atmosphere: "78% nitrogen and 21% oxygen",
@@ -159,7 +158,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Mars",
 		kind: "terrestrial",
 		radiusKm: 3389.5,
-		distanceAu: 1.524,
+		distanceMillionKm: 228,
 		massEarths: 0.107,
 		composition: "Rock with an iron core; iron oxide dust colours it red",
 		atmosphere: "Thin carbon dioxide, about 1% of Earth's surface pressure",
@@ -181,7 +180,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Jupiter",
 		kind: "gas-giant",
 		radiusKm: 69_911,
-		distanceAu: 5.203,
+		distanceMillionKm: 778.5,
 		massEarths: 317.8,
 		composition: "Mostly hydrogen and helium, with no solid surface",
 		atmosphere: "Hydrogen and helium with bands of ammonia cloud",
@@ -203,7 +202,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Saturn",
 		kind: "gas-giant",
 		radiusKm: 58_232,
-		distanceAu: 9.537,
+		distanceMillionKm: 1432,
 		massEarths: 95.2,
 		composition: "Mostly hydrogen and helium, with no solid surface",
 		atmosphere: "Hydrogen and helium with pale ammonia clouds",
@@ -225,7 +224,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Uranus",
 		kind: "ice-giant",
 		radiusKm: 25_362,
-		distanceAu: 19.19,
+		distanceMillionKm: 2867,
 		massEarths: 14.5,
 		composition:
 			"Water, ammonia and methane 'ices' around a rocky core, under hydrogen and helium",
@@ -249,7 +248,7 @@ export const BODIES: Record<BodyId, Body> = {
 		name: "Neptune",
 		kind: "ice-giant",
 		radiusKm: 24_622,
-		distanceAu: 30.07,
+		distanceMillionKm: 4515,
 		massEarths: 17.1,
 		composition:
 			"Water, ammonia and methane 'ices' around a rocky core, under hydrogen and helium",

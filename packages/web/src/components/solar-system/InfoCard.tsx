@@ -21,7 +21,7 @@ export function InfoCard() {
 		...(isSun
 			? []
 			: ([
-					["From the Sun", formatDistance(body.distanceAu)],
+					["From the Sun", formatDistance(body.distanceMillionKm)],
 					["Year", formatYearLength(body.yearLengthDays)],
 				] as [string, string][])),
 		[

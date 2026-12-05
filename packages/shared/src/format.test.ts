@@ -25,12 +25,12 @@ describe("formatters", () => {
 		);
 	});
 
-	it("shows distances in AU with a kilometre equivalent", () => {
-		expect(formatDistance(BODIES.earth.distanceAu)).toBe(
-			"1 AU (150 million km)",
+	it("shows distances in millions or billions of kilometres", () => {
+		expect(formatDistance(BODIES.earth.distanceMillionKm)).toBe(
+			"150 million km",
 		);
-		expect(formatDistance(BODIES.neptune.distanceAu)).toBe(
-			"30.1 AU (4.5 billion km)",
+		expect(formatDistance(BODIES.neptune.distanceMillionKm)).toBe(
+			"4.5 billion km",
 		);
 	});
 

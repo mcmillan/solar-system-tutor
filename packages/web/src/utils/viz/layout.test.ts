@@ -1,8 +1,8 @@
 import { BODIES, PLANET_IDS } from "@inkling-exercise/shared";
 import { describe, expect, it } from "vitest";
 import {
-	AU_SCALE,
 	computeLayout,
+	DISTANCE_SCALE,
 	ORBIT_RADIUS,
 	orbitAngle,
 	sortPlanets,
@@ -122,8 +122,8 @@ describe("distance layout", () => {
 	it("spaces bodies in proportion to their true distance from the Sun", () => {
 		const { bodies } = computeLayout("distance", "distance", 0);
 		expect(bodies.sun.x).toBe(0);
-		expect(bodies.earth.x).toBe(AU_SCALE);
-		expect(bodies.neptune.x / bodies.earth.x).toBeCloseTo(30.07);
+		expect(bodies.earth.x).toBeCloseTo(149.6 * DISTANCE_SCALE);
+		expect(bodies.neptune.x / bodies.earth.x).toBeCloseTo(4515 / 149.6);
 	});
 
 	it("uses fixed-size dots, since true sizes would be invisible", () => {

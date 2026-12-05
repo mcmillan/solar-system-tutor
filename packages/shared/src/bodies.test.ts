@@ -7,7 +7,7 @@ describe("body data", () => {
 	});
 
 	it("lists the planets in order of distance from the Sun", () => {
-		const distances = PLANETS.map((p) => p.distanceAu);
+		const distances = PLANETS.map((p) => p.distanceMillionKm);
 		expect(distances).toEqual([...distances].sort((a, b) => a - b));
 		expect(PLANETS).toHaveLength(8);
 	});

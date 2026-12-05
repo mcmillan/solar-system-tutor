@@ -1,5 +1,10 @@
 import type { ViewState } from "@inkling-exercise/shared";
-import { AU_SCALE, type Layout, type Placement, type Rect } from "./layout.ts";
+import {
+	DISTANCE_SCALE,
+	type Layout,
+	type Placement,
+	type Rect,
+} from "./layout.ts";
 
 /** Maps world units to screen pixels: `scale` is pixels per world unit. */
 export type Camera = { cx: number; cy: number; scale: number };
@@ -10,6 +15,9 @@ export const MAX_SCALE = 80;
 
 /** Space kept clear at the edges for the toolbar, caption and labels. */
 const PADDING = { x: 40, y: 84 };
+
+/** Width of the stretch shown when focusing a body in the distance view. */
+const FOCUS_CONTEXT_MILLION_KM = 600;
 
 export function clampScale(scale: number): number {
 	return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
@@ -35,8 +43,8 @@ export function focusCamera(placement: Placement, size: Size): Camera {
 		placement.rWorld > 0
 			? // Make the disc fill about a quarter of the short side.
 				(0.125 * shortSide) / placement.rWorld
-			: // A fixed dot has no size to zoom to: show 4 AU of context instead.
-				size.width / (4 * AU_SCALE);
+			: // A fixed dot has no size to zoom to: show the 600 million km around it instead.
+				size.width / (FOCUS_CONTEXT_MILLION_KM * DISTANCE_SCALE);
 	return { cx: placement.x, cy: placement.y, scale: clampScale(scale) };
 }
 

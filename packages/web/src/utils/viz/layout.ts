@@ -132,7 +132,7 @@ const SUN_SLIVER = 60;
 export const SATURN_RING_REACH = 1.9;
 
 const SORT_VALUE: Record<SortKey, (id: PlanetId) => number> = {
-	distance: (id) => BODIES[id].distanceAu,
+	distance: (id) => BODIES[id].distanceMillionKm,
 	size: (id) => -BODIES[id].radiusKm,
 	mass: (id) => -BODIES[id].massEarths,
 	moons: (id) => -BODIES[id].moons,
@@ -195,8 +195,8 @@ function sizesLayout(sortBy: SortKey): Layout {
 
 // --- Distance strip: distances to scale, sizes not -------------------------
 
-/** World units per astronomical unit. */
-export const AU_SCALE = 100;
+/** World units per million kilometres. */
+export const DISTANCE_SCALE = 2 / 3;
 
 const DISTANCE_LABELS: Record<BodyId, LabelSpec> = {
 	sun: { side: "below", level: 0 },
@@ -212,13 +212,13 @@ const DISTANCE_LABELS: Record<BodyId, LabelSpec> = {
 
 function distanceLayout(): Layout {
 	const bodies = mapBodies<Placement>((id) => ({
-		x: BODIES[id].distanceAu * AU_SCALE,
+		x: BODIES[id].distanceMillionKm * DISTANCE_SCALE,
 		y: 0,
 		rWorld: 0,
 		// True sizes would be far less than a pixel, so use fixed dots.
 		rPx: id === "sun" ? 9 : 2 + stylisedRadius(id) * 0.45,
 	}));
-	const width = BODIES.neptune.distanceAu * AU_SCALE;
+	const width = BODIES.neptune.distanceMillionKm * DISTANCE_SCALE;
 	return {
 		bodies,
 		labels: DISTANCE_LABELS,

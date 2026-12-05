@@ -1,10 +1,12 @@
+import { formatDistance } from "@inkling-exercise/shared";
 import { type Camera, type Size, toScreen } from "../../utils/viz/camera.ts";
-import { AU_SCALE } from "../../utils/viz/layout.ts";
+import { DISTANCE_SCALE } from "../../utils/viz/layout.ts";
 
-const TICKS_AU = [0, 5, 10, 15, 20, 25, 30];
-const AXIS_END_AU = 31;
+/** Tick positions, in millions of kilometres from the Sun. */
+const TICKS = [0, 1000, 2000, 3000, 4000];
+const AXIS_END = 4650;
 
-/** A ruler in astronomical units for the distance view. Fades out elsewhere. */
+/** A ruler in kilometres for the distance view. Fades out elsewhere. */
 export function DistanceAxis({
 	visible,
 	camera,
@@ -14,7 +16,8 @@ export function DistanceAxis({
 	camera: Camera;
 	size: Size;
 }) {
-	const at = (au: number) => toScreen(camera, size, au * AU_SCALE, 0);
+	const at = (millionKm: number) =>
+		toScreen(camera, size, millionKm * DISTANCE_SCALE, 0);
 	const origin = at(0);
 
 	return (
@@ -24,15 +27,15 @@ export function DistanceAxis({
 		>
 			<line
 				x1={origin.x}
-				x2={at(AXIS_END_AU).x}
+				x2={at(AXIS_END).x}
 				y1={origin.y}
 				y2={origin.y}
 				className="stroke-slate-700"
 			/>
-			{TICKS_AU.map((au) => {
-				const { x } = at(au);
+			{TICKS.map((millionKm) => {
+				const { x } = at(millionKm);
 				return (
-					<g key={au}>
+					<g key={millionKm}>
 						<line
 							x1={x}
 							x2={x}
@@ -46,7 +49,7 @@ export function DistanceAxis({
 							textAnchor="middle"
 							className="fill-slate-500 text-[11px]"
 						>
-							{au} AU
+							{millionKm === 0 ? "0 km" : formatDistance(millionKm)}
 						</text>
 					</g>
 				);
