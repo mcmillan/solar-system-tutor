@@ -12,12 +12,17 @@ export function BodySprite({
 	label,
 	dimmed,
 	focused,
+	interactive,
+	showLabel,
 	onActivate,
 }: {
 	body: ScreenBody;
 	label: LabelSpec;
 	dimmed: boolean;
 	focused: boolean;
+	/** False while the diagram is locked: the body cannot be focused. */
+	interactive: boolean;
+	showLabel: boolean;
 	onActivate: () => void;
 }) {
 	const { id, x, y, r } = body;
@@ -33,8 +38,15 @@ export function BodySprite({
 		// biome-ignore lint/a11y/useSemanticElements: an SVG group cannot be a <button>
 		<g
 			role="button"
-			tabIndex={0}
-			aria-label={focused ? `${name}, focused` : `Focus on ${name}`}
+			tabIndex={interactive ? 0 : -1}
+			aria-disabled={!interactive}
+			aria-label={
+				showLabel
+					? focused
+						? `${name}, focused`
+						: `Focus on ${name}`
+					: "A planet"
+			}
 			aria-pressed={focused}
 			className="group cursor-pointer outline-none transition-opacity duration-500"
 			opacity={dimmed ? 0.22 : 1}
@@ -56,7 +68,9 @@ export function BodySprite({
 				strokeWidth={2}
 				className="stroke-amber-300 opacity-0 group-focus-visible:opacity-100"
 			/>
-			<BodyLabel body={body} label={label} name={name} focused={focused} />
+			{showLabel && (
+				<BodyLabel body={body} label={label} name={name} focused={focused} />
+			)}
 		</g>
 	);
 }

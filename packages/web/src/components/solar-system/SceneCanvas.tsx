@@ -4,6 +4,7 @@ import { usePanZoom } from "../../hooks/usePanZoom.ts";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion.ts";
 import { useScene } from "../../hooks/useScene.ts";
 import { useStore } from "../../store/index.ts";
+import { selectQuizActive } from "../../store/quizSlice.ts";
 import type { Size } from "../../utils/viz/camera.ts";
 import { computeLayout } from "../../utils/viz/layout.ts";
 import { projectBodies, type ScreenBody } from "../../utils/viz/scene.ts";
@@ -17,6 +18,9 @@ import { TooltipBubble } from "./TooltipBubble.tsx";
 export function SceneCanvas({ size }: { size: Size }) {
 	const view = useStore((s) => s.view);
 	const focusOn = useStore((s) => s.focusOn);
+	// During a quiz the scene ignores input and hides the planets' names,
+	// except for bodies highlighted once a question has been answered.
+	const locked = useStore(selectQuizActive);
 	const reducedMotion = usePrefersReducedMotion();
 	const scene = useScene(size, !reducedMotion);
 
@@ -52,7 +56,7 @@ export function SceneCanvas({ size }: { size: Size }) {
 				ref={svgRef}
 				width={size.width}
 				height={size.height}
-				className="absolute inset-0 touch-none select-none"
+				className={`absolute inset-0 touch-none select-none ${locked ? "pointer-events-none" : ""}`}
 				{...panZoom.handlers}
 			>
 				<title>The solar system</title>
@@ -84,6 +88,8 @@ export function SceneCanvas({ size }: { size: Size }) {
 						label={labels[body.id]}
 						dimmed={isDimmed(body.id)}
 						focused={view.focus === body.id}
+						interactive={!locked}
+						showLabel={!locked || view.highlighted.includes(body.id)}
 						onActivate={() => toggleFocus(body.id)}
 					/>
 				))}
