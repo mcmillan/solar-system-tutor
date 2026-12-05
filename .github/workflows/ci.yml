@@ -59,8 +59,10 @@ jobs:
           exit 1
       # Builds the web app and the API function as netlify.toml describes,
       # then publishes both.
+      # Run through npx, not `pnpm dlx`: the package provides two commands
+      # (netlify and ntl), and pnpm will not choose between them.
       - name: Build and deploy
         run: >
-          pnpm dlx netlify-cli@23 deploy --prod
+          npx --yes netlify-cli@23 deploy --prod
           --filter @solar-system-tutor/web
           --message "${{ github.sha }}"
