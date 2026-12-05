@@ -1,0 +1,15 @@
+# Netlify configuration for the hosted site. This file lives in the web
+# package because that is the app Netlify deploys; paths are relative to the
+# repository root.
+
+[build]
+  command = "pnpm build"
+  publish = "packages/web/dist"
+
+[build.environment]
+  NODE_VERSION = "26"
+
+[functions]
+  # The API, served at /api/*. `pnpm build` bundles
+  # packages/server/functions/api.ts into this directory as a single file.
+  directory = "packages/server/dist/functions"
