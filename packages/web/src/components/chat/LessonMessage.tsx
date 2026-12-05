@@ -1,10 +1,8 @@
 import { LESSON_STEPS } from "../../content/lessonSteps.ts";
-import { useStore } from "../../store/index.ts";
 import { RichText } from "./RichText.tsx";
 
 /** A scripted lesson step, shown as a message from the tutor. */
 export function LessonMessage({ stepId }: { stepId: string }) {
-	const replayStep = useStore((s) => s.replayStep);
 	const index = LESSON_STEPS.findIndex((step) => step.id === stepId);
 	const step = LESSON_STEPS[index];
 	if (!step) return null;
@@ -20,13 +18,6 @@ export function LessonMessage({ stepId }: { stepId: string }) {
 			<div className="text-slate-300 text-sm leading-relaxed">
 				<RichText text={step.text} />
 			</div>
-			<button
-				type="button"
-				onClick={() => replayStep(step.id)}
-				className="mt-3 rounded text-amber-300 text-xs hover:text-amber-200 hover:underline"
-			>
-				Show this on the left
-			</button>
 		</article>
 	);
 }
