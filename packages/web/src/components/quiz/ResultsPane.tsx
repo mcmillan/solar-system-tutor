@@ -34,7 +34,7 @@ export function ResultsPane({ focusTitle }: { focusTitle: boolean }) {
 				</span>
 			</PaneHeader>
 
-			<div className="min-h-0 flex-1 animate-fade-in space-y-5 overflow-y-auto px-4 py-5">
+			<div className="relative min-h-0 flex-1 animate-fade-in space-y-5 overflow-y-auto px-4 py-5">
 				<section aria-label="Score">
 					<p className="font-semibold text-4xl text-white tabular-nums">
 						{summary.score}

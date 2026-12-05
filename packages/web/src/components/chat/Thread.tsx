@@ -20,7 +20,11 @@ export function Thread() {
 			ref={ref}
 			role="log"
 			aria-label="Conversation"
-			className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+			// `relative` makes this the box that absolutely positioned children
+			// (the screen-reader-only labels in messages) are placed in. Without
+			// it they are placed in the page, far below the visible thread, and
+			// stretch the page so that it scrolls.
+			className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
 		>
 			{thread.map((item) => (
 				<ThreadEntry key={item.id} item={item} />

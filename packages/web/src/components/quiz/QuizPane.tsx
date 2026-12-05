@@ -65,7 +65,7 @@ export function QuizPane({ focusTitle }: { focusTitle: boolean }) {
 				</div>
 			</PaneHeader>
 
-			<div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+			<div className="relative min-h-0 flex-1 overflow-y-auto px-4 py-6">
 				{/* Keyed so that each question animates in afresh. */}
 				<QuizQuestion
 					key={question.id}
