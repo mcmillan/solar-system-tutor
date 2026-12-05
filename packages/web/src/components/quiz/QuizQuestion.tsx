@@ -1,4 +1,4 @@
-import { TOPICS } from "@inkling-exercise/shared";
+import { TOPICS } from "@solar-system-tutor/shared";
 import { useEffect, useRef } from "react";
 import { QUESTIONS_BY_ID } from "../../content/questionBank.ts";
 import { useStore } from "../../store/index.ts";

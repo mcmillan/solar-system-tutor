@@ -2,7 +2,7 @@ import type {
 	ChatErrorResponse,
 	ChatEvent,
 	ChatMessage,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import { parseSse } from "../utils/sse.ts";
 
 /** Asks the server for the tutor's next turn, given the conversation so far. */

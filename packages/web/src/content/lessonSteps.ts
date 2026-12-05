@@ -1,4 +1,4 @@
-import type { TopicId, ViewCommand } from "@inkling-exercise/shared";
+import type { TopicId, ViewCommand } from "@solar-system-tutor/shared";
 
 /**
  * The scripted lesson. Each step is a short tutor message that also sets up

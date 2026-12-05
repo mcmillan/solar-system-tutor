@@ -3,7 +3,7 @@ import {
 	type ChatEvent,
 	chatRequestSchema,
 	type HealthResponse,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { streamSSE } from "hono/streaming";

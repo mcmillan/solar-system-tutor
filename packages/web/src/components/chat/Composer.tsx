@@ -1,4 +1,4 @@
-import { MAX_QUESTION_LENGTH } from "@inkling-exercise/shared";
+import { MAX_QUESTION_LENGTH } from "@solar-system-tutor/shared";
 import { type FormEvent, useState } from "react";
 import { useStore } from "../../store/index.ts";
 

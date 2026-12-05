@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { ChatEvent } from "@inkling-exercise/shared";
+import type { ChatEvent } from "@solar-system-tutor/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.ts";
 import { SYSTEM_PROMPT } from "./systemPrompt.ts";

@@ -1,4 +1,4 @@
-import { INITIAL_VIEW_STATE } from "@inkling-exercise/shared";
+import { INITIAL_VIEW_STATE } from "@solar-system-tutor/shared";
 import type { Attempt } from "../utils/quiz/types.ts";
 import type { SliceCreator } from "./index.ts";
 import { initialSession } from "./sessionSlice.ts";

@@ -2,7 +2,7 @@ import {
 	INITIAL_VIEW_STATE,
 	TOPIC_IDS,
 	viewCommandSchema,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import { describe, expect, it } from "vitest";
 import { createAppStore } from "../store/index.ts";
 import { runViewCommands } from "../store/viewCommands.ts";

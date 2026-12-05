@@ -1,4 +1,4 @@
-import { BODY_IDS, TOPIC_IDS } from "@inkling-exercise/shared";
+import { BODY_IDS, TOPIC_IDS } from "@solar-system-tutor/shared";
 import { describe, expect, it } from "vitest";
 import { LESSON_STEPS } from "./lessonSteps.ts";
 import { QUESTION_BANK } from "./questionBank.ts";

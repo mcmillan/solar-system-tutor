@@ -1,4 +1,4 @@
-import { BODIES, BODY_IDS } from "@inkling-exercise/shared";
+import { BODIES, BODY_IDS } from "@solar-system-tutor/shared";
 import { describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT } from "./systemPrompt.ts";
 

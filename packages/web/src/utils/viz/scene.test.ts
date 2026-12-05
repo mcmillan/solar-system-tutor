@@ -1,4 +1,4 @@
-import { INITIAL_VIEW_STATE, type ViewState } from "@inkling-exercise/shared";
+import { INITIAL_VIEW_STATE, type ViewState } from "@solar-system-tutor/shared";
 import { describe, expect, it } from "vitest";
 import { sceneSettled, stepScene, targetScene } from "./scene.ts";
 

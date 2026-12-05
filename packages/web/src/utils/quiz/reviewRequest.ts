@@ -1,4 +1,4 @@
-import { TOPICS, type TopicId } from "@inkling-exercise/shared";
+import { TOPICS, type TopicId } from "@solar-system-tutor/shared";
 import type { AnswerRecord, Question } from "./types.ts";
 
 /**

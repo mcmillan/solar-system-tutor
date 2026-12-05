@@ -3,7 +3,7 @@ import {
 	SORT_KEYS,
 	type SortKey,
 	VIEW_MODES,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import { MODE_LABELS, SORT_LABELS } from "../../content/viewLabels.ts";
 import { useStore } from "../../store/index.ts";
 

@@ -1,4 +1,4 @@
-import { INITIAL_VIEW_STATE } from "@inkling-exercise/shared";
+import { INITIAL_VIEW_STATE } from "@solar-system-tutor/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type AppStore, createAppStore } from "./index.ts";
 

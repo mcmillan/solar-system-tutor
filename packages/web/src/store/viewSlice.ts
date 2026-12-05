@@ -4,7 +4,7 @@ import {
 	type SortKey,
 	type ViewMode,
 	type ViewState,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import type { Camera } from "../utils/viz/camera.ts";
 import type { SliceCreator } from "./index.ts";
 

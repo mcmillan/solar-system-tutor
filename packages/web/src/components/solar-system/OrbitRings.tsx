@@ -1,4 +1,4 @@
-import { PLANET_IDS } from "@inkling-exercise/shared";
+import { PLANET_IDS } from "@solar-system-tutor/shared";
 import { ORBIT_RADIUS } from "../../utils/viz/layout.ts";
 import type { ScreenBody } from "../../utils/viz/scene.ts";
 

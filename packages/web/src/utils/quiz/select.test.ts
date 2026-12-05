@@ -1,4 +1,4 @@
-import { TOPIC_IDS, type TopicId } from "@inkling-exercise/shared";
+import { TOPIC_IDS, type TopicId } from "@solar-system-tutor/shared";
 import { describe, expect, it } from "vitest";
 import { QUESTION_BANK } from "../../content/questionBank.ts";
 import { seededRng } from "../random.ts";

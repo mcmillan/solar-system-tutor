@@ -1,5 +1,5 @@
 {
-	"name": "@inkling-exercise/server",
+	"name": "@solar-system-tutor/server",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -10,7 +10,7 @@
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.17.0",
 		"@hono/node-server": "^2.1.11",
-		"@inkling-exercise/shared": "workspace:*",
+		"@solar-system-tutor/shared": "workspace:*",
 		"hono": "^4.13.23"
 	}
 }

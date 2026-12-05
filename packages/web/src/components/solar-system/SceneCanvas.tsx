@@ -1,4 +1,4 @@
-import type { BodyId } from "@inkling-exercise/shared";
+import type { BodyId } from "@solar-system-tutor/shared";
 import { useMemo, useRef } from "react";
 import { usePanZoom } from "../../hooks/usePanZoom.ts";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion.ts";

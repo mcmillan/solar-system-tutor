@@ -206,7 +206,7 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
-      '@inkling-exercise/shared':
+      '@solar-system-tutor/shared':
         specifier: workspace:*
         version: link:../shared
       hono:
@@ -221,7 +221,7 @@ importers:
 
   packages/web:
     dependencies:
-      '@inkling-exercise/shared':
+      '@solar-system-tutor/shared':
         specifier: workspace:*
         version: link:../shared
       react:

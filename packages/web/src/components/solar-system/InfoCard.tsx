@@ -6,7 +6,7 @@ import {
 	formatDistance,
 	formatTemperature,
 	formatYearLength,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import { useStore } from "../../store/index.ts";
 
 /**

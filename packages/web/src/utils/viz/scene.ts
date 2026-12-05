@@ -2,7 +2,7 @@ import {
 	BODY_IDS,
 	type BodyId,
 	type ViewState,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import { type Camera, type Size, targetCamera, toScreen } from "./camera.ts";
 import { computeLayout, mapBodies, type Placement } from "./layout.ts";
 

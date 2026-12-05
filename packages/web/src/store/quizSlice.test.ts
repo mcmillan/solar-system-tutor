@@ -1,5 +1,5 @@
-import type { ChatMessage } from "@inkling-exercise/shared";
-import { INITIAL_VIEW_STATE } from "@inkling-exercise/shared";
+import type { ChatMessage } from "@solar-system-tutor/shared";
+import { INITIAL_VIEW_STATE } from "@solar-system-tutor/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { StreamChat } from "../api/chat.ts";
 import { LESSON_STEPS } from "../content/lessonSteps.ts";

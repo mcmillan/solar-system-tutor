@@ -1,4 +1,4 @@
-import { BODIES, PLANET_IDS } from "@inkling-exercise/shared";
+import { BODIES, PLANET_IDS } from "@solar-system-tutor/shared";
 import { describe, expect, it } from "vitest";
 import {
 	computeLayout,

@@ -1,4 +1,4 @@
-import type { ViewCommand } from "@inkling-exercise/shared";
+import type { ViewCommand } from "@solar-system-tutor/shared";
 import type { AppStore } from "./index.ts";
 
 /**

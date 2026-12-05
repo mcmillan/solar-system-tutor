@@ -1,4 +1,4 @@
-import type { TopicId } from "@inkling-exercise/shared";
+import type { TopicId } from "@solar-system-tutor/shared";
 import { QUESTION_BANK, QUESTIONS_BY_ID } from "../content/questionBank.ts";
 import { selectQuestions } from "../utils/quiz/select.ts";
 import type { AnswerRecord } from "../utils/quiz/types.ts";

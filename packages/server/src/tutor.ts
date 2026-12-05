@@ -3,7 +3,7 @@ import {
 	type ChatEvent,
 	type ChatMessage,
 	TUTOR_TOOL_DEFINITIONS,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import { SYSTEM_PROMPT } from "./systemPrompt.ts";
 
 /** The part of the Anthropic client the tutor uses; tests supply a fake. */

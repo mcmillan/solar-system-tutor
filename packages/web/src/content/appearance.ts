@@ -1,4 +1,4 @@
-import type { BodyId } from "@inkling-exercise/shared";
+import type { BodyId } from "@solar-system-tutor/shared";
 
 /**
  * Colour bands for each body, from its north pole to its south pole. They

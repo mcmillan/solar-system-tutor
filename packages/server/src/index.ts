@@ -31,6 +31,6 @@ if (existsSync(`${WEB_DIST}/index.html`)) {
 
 serve({ fetch: app.fetch, port }, (info) => {
 	console.log(
-		`inkling-exercise server listening on http://localhost:${info.port}`,
+		`solar-system-tutor server listening on http://localhost:${info.port}`,
 	);
 });

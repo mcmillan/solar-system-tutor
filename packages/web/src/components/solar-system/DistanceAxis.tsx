@@ -1,4 +1,4 @@
-import { formatDistance } from "@inkling-exercise/shared";
+import { formatDistance } from "@solar-system-tutor/shared";
 import { type Camera, type Size, toScreen } from "../../utils/viz/camera.ts";
 import { DISTANCE_SCALE } from "../../utils/viz/layout.ts";
 

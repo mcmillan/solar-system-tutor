@@ -1,4 +1,4 @@
-import { BODY_IDS, type BodyId } from "@inkling-exercise/shared";
+import { BODY_IDS, type BodyId } from "@solar-system-tutor/shared";
 import { memo } from "react";
 import { BANDS } from "../../content/appearance.ts";
 

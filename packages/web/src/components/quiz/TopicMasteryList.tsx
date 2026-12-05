@@ -1,4 +1,4 @@
-import { TOPICS } from "@inkling-exercise/shared";
+import { TOPICS } from "@solar-system-tutor/shared";
 import {
 	MASTERY_WINDOW,
 	type TopicProgress,

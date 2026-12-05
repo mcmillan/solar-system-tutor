@@ -1,4 +1,4 @@
-import type { BodyId, TopicId } from "@inkling-exercise/shared";
+import type { BodyId, TopicId } from "@solar-system-tutor/shared";
 
 /** A multiple-choice question in the bank. */
 export type Question = {

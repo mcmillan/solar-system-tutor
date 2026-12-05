@@ -1,4 +1,4 @@
-import type { ViewState } from "@inkling-exercise/shared";
+import type { ViewState } from "@solar-system-tutor/shared";
 import {
 	DISTANCE_SCALE,
 	type Layout,

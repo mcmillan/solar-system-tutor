@@ -7,7 +7,7 @@ import {
 	type PlanetId,
 	type SortKey,
 	type ViewMode,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 
 /**
  * Pure layout maths: where each body sits, in world units, for each view.

@@ -8,7 +8,7 @@ import {
 	formatDistance,
 	formatTemperature,
 	formatYearLength,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 
 /**
  * The tutor's system prompt.

@@ -1,4 +1,4 @@
-import type { TopicId } from "@inkling-exercise/shared";
+import type { TopicId } from "@solar-system-tutor/shared";
 import { QUESTION_BANK } from "../../content/questionBank.ts";
 import type { Attempt } from "./types.ts";
 

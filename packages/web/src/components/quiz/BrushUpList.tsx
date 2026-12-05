@@ -1,4 +1,4 @@
-import { TOPICS } from "@inkling-exercise/shared";
+import { TOPICS } from "@solar-system-tutor/shared";
 import { QUESTIONS_BY_ID } from "../../content/questionBank.ts";
 import { useStore } from "../../store/index.ts";
 import type { AttemptSummary } from "../../utils/quiz/mastery.ts";

@@ -1,5 +1,5 @@
 {
-	"name": "@inkling-exercise/web",
+	"name": "@solar-system-tutor/web",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -9,7 +9,7 @@
 		"typecheck": "tsc -p tsconfig.json"
 	},
 	"dependencies": {
-		"@inkling-exercise/shared": "workspace:*",
+		"@solar-system-tutor/shared": "workspace:*",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"zustand": "^5.1.0"

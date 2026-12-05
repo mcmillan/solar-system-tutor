@@ -1,11 +1,11 @@
-import type { TopicId } from "@inkling-exercise/shared";
+import type { TopicId } from "@solar-system-tutor/shared";
 import {
 	type ChatEvent,
 	type ChatMessage,
 	describeView,
 	formatUserTurn,
 	toolCallToCommand,
-} from "@inkling-exercise/shared";
+} from "@solar-system-tutor/shared";
 import type { StreamChat } from "../api/chat.ts";
 import { LESSON_STEPS, type LessonStep } from "../content/lessonSteps.ts";
 import { QUESTIONS_BY_ID } from "../content/questionBank.ts";

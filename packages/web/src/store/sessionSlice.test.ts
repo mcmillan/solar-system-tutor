@@ -1,4 +1,4 @@
-import type { ChatEvent, ChatMessage } from "@inkling-exercise/shared";
+import type { ChatEvent, ChatMessage } from "@solar-system-tutor/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { LESSON_STEPS } from "../content/lessonSteps.ts";
 import { type AppStore, createAppStore } from "./index.ts";

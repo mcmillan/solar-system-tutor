@@ -1,4 +1,4 @@
-import type { SortKey, ViewMode } from "@inkling-exercise/shared";
+import type { SortKey, ViewMode } from "@solar-system-tutor/shared";
 
 export const MODE_LABELS: Record<ViewMode, string> = {
 	orbit: "Orbits",

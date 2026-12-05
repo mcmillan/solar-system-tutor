@@ -1,4 +1,4 @@
-import { BODIES } from "@inkling-exercise/shared";
+import { BODIES } from "@solar-system-tutor/shared";
 import type { KeyboardEvent } from "react";
 import type { LabelSpec } from "../../utils/viz/layout.ts";
 import type { ScreenBody } from "../../utils/viz/scene.ts";
