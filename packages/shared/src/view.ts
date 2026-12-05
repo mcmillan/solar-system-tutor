@@ -2,10 +2,10 @@ import { z } from "zod";
 import { BODY_IDS, type BodyId } from "./bodies.ts";
 
 /**
- * The state of the solar system visualization and the actions that change it.
- *
- * Lesson steps, the manual controls and the tutor's tool calls all speak this
- * one vocabulary, so anything the tutor can do is also testable without it.
+ * The state of the solar system visualization, and the commands that change
+ * it when the change arrives as data: from a scripted lesson step or from one
+ * of the tutor's tool calls. (Code in the app calls the store's actions
+ * directly instead.)
  */
 
 export const VIEW_MODES = ["orbit", "sizes", "distance"] as const;
@@ -46,7 +46,7 @@ export const bodyIdSchema = z.enum(BODY_IDS);
 export const viewModeSchema = z.enum(VIEW_MODES);
 export const sortKeySchema = z.enum(SORT_KEYS);
 
-export const viewActionSchema = z.discriminatedUnion("type", [
+export const viewCommandSchema = z.discriminatedUnion("type", [
 	z.object({
 		type: z.literal("set_view"),
 		mode: viewModeSchema,
@@ -69,4 +69,4 @@ export const viewActionSchema = z.discriminatedUnion("type", [
 	z.object({ type: z.literal("reset_view") }),
 ]);
 
-export type ViewAction = z.infer<typeof viewActionSchema>;
+export type ViewCommand = z.infer<typeof viewCommandSchema>;

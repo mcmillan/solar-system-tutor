@@ -1,15 +1,16 @@
-import type { ViewAction } from "@inkling-exercise/shared";
+import type { ViewCommand } from "@inkling-exercise/shared";
 import { SolarSystem } from "./components/solar-system/SolarSystem.tsx";
-import { useStore } from "./store/index.ts";
+import { store } from "./store/index.ts";
+import { runViewCommands } from "./store/viewCommands.ts";
 
 /**
  * Temporary stand-ins for what lesson steps and the tutor will do: each one
- * dispatches a short sequence of view actions. Replaced by the chat pane.
+ * runs a short sequence of view commands. Replaced by the chat pane.
  */
-const DEMOS: { label: string; actions: ViewAction[] }[] = [
+const DEMOS: { label: string; commands: ViewCommand[] }[] = [
 	{
 		label: "Compare Earth and Jupiter",
-		actions: [
+		commands: [
 			{ type: "set_view", mode: "sizes", sortBy: "distance" },
 			{ type: "highlight_bodies", bodies: ["earth", "jupiter"] },
 			{
@@ -21,7 +22,7 @@ const DEMOS: { label: string; actions: ViewAction[] }[] = [
 	},
 	{
 		label: "Which planet is hottest?",
-		actions: [
+		commands: [
 			{ type: "set_view", mode: "sizes", sortBy: "temperature" },
 			{
 				type: "show_tooltip",
@@ -32,7 +33,7 @@ const DEMOS: { label: string; actions: ViewAction[] }[] = [
 	},
 	{
 		label: "Focus on Saturn",
-		actions: [
+		commands: [
 			{ type: "set_view", mode: "orbit" },
 			{ type: "focus_body", body: "saturn" },
 			{
@@ -44,7 +45,7 @@ const DEMOS: { label: string; actions: ViewAction[] }[] = [
 	},
 	{
 		label: "How far away is Neptune?",
-		actions: [
+		commands: [
 			{ type: "set_view", mode: "distance" },
 			{ type: "highlight_bodies", bodies: ["sun", "earth", "neptune"] },
 			{
@@ -56,7 +57,7 @@ const DEMOS: { label: string; actions: ViewAction[] }[] = [
 	},
 	{
 		label: "The Sun's size",
-		actions: [
+		commands: [
 			{ type: "set_view", mode: "sizes" },
 			{
 				type: "show_tooltip",
@@ -65,12 +66,10 @@ const DEMOS: { label: string; actions: ViewAction[] }[] = [
 			},
 		],
 	},
-	{ label: "Reset", actions: [{ type: "reset_view" }] },
+	{ label: "Reset", commands: [{ type: "reset_view" }] },
 ];
 
 export function App() {
-	const dispatchView = useStore((s) => s.dispatchView);
-
 	return (
 		<main className="grid h-full grid-cols-1 grid-rows-[3fr_2fr] md:grid-cols-[3fr_2fr] md:grid-rows-1">
 			<section
@@ -86,14 +85,14 @@ export function App() {
 				<h1 className="font-semibold text-lg">Solar System Tutor</h1>
 				<p className="text-slate-400 text-sm">
 					The lesson and chat arrive in the next milestone. Until then, these
-					buttons send the same view actions that lesson steps and the tutor
+					buttons send the same view commands that lesson steps and the tutor
 					will.
 				</p>
 				{DEMOS.map((demo) => (
 					<button
 						key={demo.label}
 						type="button"
-						onClick={() => dispatchView(demo.actions)}
+						onClick={() => runViewCommands(store, demo.commands)}
 						className="rounded-lg border border-slate-700 px-3 py-2 text-left text-sm hover:bg-slate-800"
 					>
 						{demo.label}

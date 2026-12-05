@@ -1,6 +1,6 @@
-import type { ViewState } from "@inkling-exercise/shared";
 import { useEffect, useRef, useState } from "react";
-import type { Camera, Size } from "../utils/viz/camera.ts";
+import { store } from "../store/index.ts";
+import type { Size } from "../utils/viz/camera.ts";
 import {
 	type Scene,
 	sceneSettled,
@@ -12,89 +12,97 @@ import {
 const FIRST_FRAME_SECONDS = 1 / 60;
 
 /**
- * Drives the on-screen scene towards the one the view state asks for.
+ * Drives the on-screen scene towards the one the store's view state asks for,
+ * and returns it once per animation frame.
+ *
+ * The frame loop reads the store directly (a "transient" subscription) rather
+ * than through React, so a change of view or a pointer move during a drag
+ * costs one render, on the next frame, instead of one per store update. The
+ * loop is never restarted by a change of input: it sleeps once the scene has
+ * settled and is woken by the store subscription.
  *
  * Planets travel round their orbits only while nothing is pointing at them:
  * focusing a body or showing a tooltip stops the clock so the target stays
- * put. The frame loop sleeps once the scene has settled and wakes when an
- * input changes.
- *
- * The loop reads its inputs from a ref rather than closing over them, so a
- * change of input never restarts it. Restarting would reset the frame timer,
- * and during a drag, where inputs change several times per frame, that made
- * each step tiny or even negative.
+ * put.
  */
-export function useScene(
-	view: ViewState,
-	manualCamera: Camera | null,
-	size: Size,
-	animate: boolean,
-): Scene {
-	const [scene, setScene] = useState(() =>
-		targetScene(view, 0, size, manualCamera),
-	);
-
-	const inputs = useRef({ view, manualCamera, size, animate });
-	const loop = useRef({
-		frame: 0,
-		lastTime: null as number | null,
-		clock: 0,
-		displayed: null as Scene | null,
+export function useScene(size: Size, animate: boolean): Scene {
+	const [scene, setScene] = useState(() => {
+		const { view, manualCamera } = store.getState();
+		return targetScene(view, 0, size, manualCamera);
 	});
 
+	const inputs = useRef({ size, animate });
+	const wake = useRef(() => {});
+
 	useEffect(() => {
-		inputs.current = { view, manualCamera, size, animate };
-		const state = loop.current;
+		let frame = 0;
+		let lastTime: number | null = null;
+		let clock = 0;
+		let displayed: Scene | null = null;
 
 		const tick = (now: number) => {
-			const { view, manualCamera, size, animate } = inputs.current;
+			const { view, manualCamera } = store.getState();
+			const { size, animate } = inputs.current;
+
 			// Cap the step so a background tab does not cause a jump on return,
 			// and never step backwards if timestamps arrive out of order.
 			const elapsed =
-				state.lastTime === null
-					? FIRST_FRAME_SECONDS
-					: (now - state.lastTime) / 1000;
+				lastTime === null ? FIRST_FRAME_SECONDS : (now - lastTime) / 1000;
 			const dt = Math.min(Math.max(elapsed, 0), 0.05);
-			state.lastTime = now;
+			lastTime = now;
 
 			const orbiting =
 				animate &&
 				view.mode === "orbit" &&
 				view.focus === null &&
 				view.tooltip === null;
-			if (orbiting) state.clock += dt;
+			if (orbiting) clock += dt;
 
-			const target = targetScene(view, state.clock, size, manualCamera);
+			const target = targetScene(view, clock, size, manualCamera);
 			let next = target;
-			if (state.displayed && animate) {
-				next = stepScene(state.displayed, target, dt);
+			if (displayed && animate) {
+				next = stepScene(displayed, target, dt);
 				// A camera moved by hand must track the pointer exactly: easing
 				// it would make the scene lag behind the drag.
 				if (manualCamera) next = { ...next, camera: manualCamera };
 			}
 			const settled = !orbiting && sceneSettled(next, target);
 
-			state.displayed = settled ? target : next;
-			setScene(state.displayed);
+			displayed = settled ? target : next;
+			setScene(displayed);
 			if (settled) {
-				state.frame = 0;
-				state.lastTime = null;
+				frame = 0;
+				lastTime = null;
 			} else {
-				state.frame = requestAnimationFrame(tick);
+				frame = requestAnimationFrame(tick);
 			}
 		};
 
-		if (state.frame === 0) state.frame = requestAnimationFrame(tick);
-	}, [view, manualCamera, size, animate]);
+		wake.current = () => {
+			if (frame === 0) frame = requestAnimationFrame(tick);
+		};
+		wake.current();
 
-	useEffect(() => {
-		const state = loop.current;
+		const unsubscribe = store.subscribe((state, previous) => {
+			if (
+				state.view !== previous.view ||
+				state.manualCamera !== previous.manualCamera
+			) {
+				wake.current();
+			}
+		});
+
 		return () => {
-			cancelAnimationFrame(state.frame);
-			state.frame = 0;
-			state.lastTime = null;
+			unsubscribe();
+			cancelAnimationFrame(frame);
+			wake.current = () => {};
 		};
 	}, []);
+
+	useEffect(() => {
+		inputs.current = { size, animate };
+		wake.current();
+	}, [size, animate]);
 
 	return scene;
 }
