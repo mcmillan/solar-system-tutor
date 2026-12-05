@@ -102,3 +102,12 @@ export const store = createAppStore({ streamChat, storage: browserStorage() });
 export function useStore<T>(selector: (state: Store) => T): T {
 	return useZustandStore(store, selector);
 }
+
+// In development, an edit to the store or anything it imports would otherwise
+// be hot-swapped in as a second store. Components would move to the new one
+// while code holding the old one (the diagram's frame loop) carried on with
+// stale state, leaving the two out of step. The state is lost on such an
+// edit either way, so reload the page and keep a single store.
+if (import.meta.hot) {
+	import.meta.hot.accept(() => window.location.reload());
+}
