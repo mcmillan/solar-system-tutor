@@ -1,4 +1,4 @@
-import { ChatPane } from "./components/chat/ChatPane.tsx";
+import { RightPane } from "./components/RightPane.tsx";
 import { SolarSystem } from "./components/solar-system/SolarSystem.tsx";
 
 export function App() {
@@ -10,8 +10,8 @@ export function App() {
 			>
 				<SolarSystem />
 			</section>
-			<section aria-label="Lesson" className="min-h-0">
-				<ChatPane />
+			<section aria-label="Lesson and quiz" className="min-h-0">
+				<RightPane />
 			</section>
 		</main>
 	);

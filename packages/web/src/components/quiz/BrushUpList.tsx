@@ -6,11 +6,8 @@ import type { AttemptSummary } from "../../utils/quiz/mastery.ts";
 /** The topics missed in an attempt, each with a way back to its lesson step. */
 export function BrushUpList({
 	brushUp,
-	canReview,
 }: {
 	brushUp: AttemptSummary["brushUp"];
-	/** False on older results cards, which are a record rather than a prompt. */
-	canReview: boolean;
 }) {
 	const reviewTopic = useStore((s) => s.reviewTopic);
 
@@ -34,15 +31,13 @@ export function BrushUpList({
 							<span className="font-medium text-slate-200 text-sm">
 								{TOPICS[topic].label}
 							</span>
-							{canReview && (
-								<button
-									type="button"
-									onClick={() => reviewTopic(topic)}
-									className="shrink-0 rounded-md border border-slate-700 px-2.5 py-1 text-amber-300 text-xs transition-colors hover:border-amber-300/60"
-								>
-									Review this
-								</button>
-							)}
+							<button
+								type="button"
+								onClick={() => reviewTopic(topic)}
+								className="shrink-0 rounded-md border border-slate-700 px-2.5 py-1 text-amber-300 text-xs transition-colors hover:border-amber-300/60"
+							>
+								Review this
+							</button>
 						</div>
 						<ul className="mt-2 space-y-1.5 text-xs">
 							{missed.map((answer) => {

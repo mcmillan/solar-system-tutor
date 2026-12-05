@@ -1,7 +1,5 @@
 import { useStore } from "../../store/index.ts";
-
-const PRIMARY =
-	"w-full rounded-lg bg-amber-300 px-4 py-2.5 font-medium text-slate-950 text-sm transition-colors enabled:hover:bg-amber-200 disabled:opacity-50";
+import { PRIMARY_BUTTON } from "../PaneChrome.tsx";
 
 /** Moves the lesson on to its next step. */
 export function ContinueButton() {
@@ -13,26 +11,41 @@ export function ContinueButton() {
 			type="button"
 			onClick={continueLesson}
 			disabled={asking}
-			className={PRIMARY}
+			className={PRIMARY_BUTTON}
 		>
 			Continue
 		</button>
 	);
 }
 
-/** Starts the quiz. Offered once the lesson is finished. */
+/**
+ * Starts the quiz. Offered once the lesson is finished, with a way back to
+ * the latest results for a learner who has taken it before.
+ */
 export function QuizButton() {
 	const startQuiz = useStore((s) => s.startQuiz);
+	const openResults = useStore((s) => s.openResults);
 	const asking = useStore((s) => s.asking);
 	const hasAttempt = useStore((s) => s.attempts.length > 0);
 	return (
-		<button
-			type="button"
-			onClick={startQuiz}
-			disabled={asking}
-			className={PRIMARY}
-		>
-			{hasAttempt ? "Retake the quiz" : "Take the quiz"}
-		</button>
+		<div className="space-y-2">
+			<button
+				type="button"
+				onClick={startQuiz}
+				disabled={asking}
+				className={PRIMARY_BUTTON}
+			>
+				{hasAttempt ? "Retake the quiz" : "Take the quiz"}
+			</button>
+			{hasAttempt && (
+				<button
+					type="button"
+					onClick={openResults}
+					className="block w-full rounded text-center text-slate-400 text-xs underline decoration-slate-700 underline-offset-2 transition-colors hover:text-white"
+				>
+					See your latest results
+				</button>
+			)}
+		</div>
 	);
 }
