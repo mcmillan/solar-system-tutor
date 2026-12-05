@@ -125,6 +125,8 @@ const SIZE_SCALE = 100 / BODIES.jupiter.radiusKm;
 const SIZE_GAP = 30;
 /** How much of the Sun's limb is kept in frame at the left edge. */
 const SUN_SLIVER = 60;
+/** How far Saturn's rings reach, as a multiple of its radius. */
+export const SATURN_RING_REACH = 1.9;
 
 const SORT_VALUE: Record<SortKey, (id: PlanetId) => number> = {
 	distance: (id) => BODIES[id].distanceAu,
@@ -147,16 +149,23 @@ export function sortPlanets(sortBy: SortKey): PlanetId[] {
 function sizesLayout(sortBy: SortKey): Layout {
 	const order = sortPlanets(sortBy);
 	const radius = (id: BodyId) => BODIES[id].radiusKm * SIZE_SCALE;
+	// Half the width a planet takes up in the line: Saturn needs room for rings.
+	const reach = (id: BodyId) =>
+		radius(id) * (id === "saturn" ? SATURN_RING_REACH : 1);
 	const total =
-		order.reduce((sum, id) => sum + 2 * radius(id), 0) +
+		order.reduce((sum, id) => sum + 2 * reach(id), 0) +
 		SIZE_GAP * (order.length - 1);
 
 	const placed = new Map<BodyId, Placement>();
 	let cursor = -total / 2;
 	for (const id of order) {
-		const r = radius(id);
-		placed.set(id, { x: cursor + r, y: 0, rWorld: r, rPx: 0 });
-		cursor += 2 * r + SIZE_GAP;
+		placed.set(id, {
+			x: cursor + reach(id),
+			y: 0,
+			rWorld: radius(id),
+			rPx: 0,
+		});
+		cursor += 2 * reach(id) + SIZE_GAP;
 	}
 	// The Sun is far too big to fit, so only its edge shows at the left.
 	const sunLimb = -total / 2 - SIZE_GAP;
