@@ -15,13 +15,13 @@ pnpm dev                # http://localhost:5173
 
 Without an API key the lesson and quiz work as normal; only the tutor's answers are unavailable, and the app says so when asked.
 
-| Command | What it does |
-|---|---|
-| `pnpm dev` | Web app on :5173 (Vite) and API on :8787, with `/api` proxied |
-| `pnpm start` | Builds the web app, then serves it and the API from one process on :8787 |
-| `pnpm test` | Runs the Vitest suite |
-| `pnpm typecheck` | Type-checks every package |
-| `pnpm check` / `pnpm format` | Lints and formats with Biome (check only / fix) |
+| Command                      | What it does                                                             |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `pnpm dev`                   | Web app on :5173 (Vite) and API on :8787, with `/api` proxied            |
+| `pnpm start`                 | Builds the web app, then serves it and the API from one process on :8787 |
+| `pnpm test`                  | Runs the Vitest suite                                                    |
+| `pnpm typecheck`             | Type-checks every package                                                |
+| `pnpm check` / `pnpm format` | Lints and formats with Biome (check only / fix)                          |
 
 ## How it fits together
 
@@ -36,14 +36,14 @@ packages/
 
 Inside `packages/web/src`, code is grouped by kind:
 
-| Folder | Contents |
-|---|---|
-| `components/` | React components, one per file, grouped by area (`solar-system`, `chat`, `quiz`) |
-| `hooks/` | React hooks, such as the diagram's frame loop and pan/zoom handling |
-| `store/` | One Zustand store built from four slices: `view`, `session`, `quiz`, `progress` |
-| `utils/` | Pure functions with no React: layout and camera maths, quiz selection and scoring, parsers |
-| `content/` | Static content: lesson steps, the question bank, labels and colours |
-| `api/` | The client for the server's chat endpoint |
+| Folder        | Contents                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| `components/` | React components, one per file, grouped by area (`solar-system`, `chat`, `quiz`)           |
+| `hooks/`      | React hooks, such as the diagram's frame loop and pan/zoom handling                        |
+| `store/`      | One Zustand store built from four slices: `view`, `session`, `quiz`, `progress`            |
+| `utils/`      | Pure functions with no React: layout and camera maths, quiz selection and scoring, parsers |
+| `content/`    | Static content: lesson steps, the question bank, labels and colours                        |
+| `api/`        | The client for the server's chat endpoint                                                  |
 
 ### The diagram
 
