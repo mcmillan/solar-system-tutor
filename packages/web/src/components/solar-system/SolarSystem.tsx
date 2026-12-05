@@ -1,4 +1,4 @@
-import { useElementSize } from "../lib/useElementSize.ts";
+import { useElementSize } from "../../hooks/useElementSize.ts";
 import { InfoCard } from "./InfoCard.tsx";
 import { SceneCanvas } from "./SceneCanvas.tsx";
 import { Starfield } from "./Starfield.tsx";

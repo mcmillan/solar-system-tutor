@@ -5,7 +5,7 @@ import {
 	VIEW_MODES,
 	type ViewMode,
 } from "@inkling-exercise/shared";
-import { useStore } from "../store/index.ts";
+import { useStore } from "../../store/index.ts";
 
 const MODE_LABELS: Record<ViewMode, string> = {
 	orbit: "Orbits",

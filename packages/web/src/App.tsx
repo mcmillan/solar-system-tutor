@@ -1,6 +1,6 @@
 import type { ViewAction } from "@inkling-exercise/shared";
+import { SolarSystem } from "./components/solar-system/SolarSystem.tsx";
 import { useStore } from "./store/index.ts";
-import { SolarSystem } from "./viz/SolarSystem.tsx";
 
 /**
  * Temporary stand-ins for what lesson steps and the tutor will do: each one

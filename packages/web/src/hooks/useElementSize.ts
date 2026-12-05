@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
-import type { Size } from "../viz/camera.ts";
+import type { Size } from "../utils/viz/camera.ts";
 
 /** Tracks an element's content size in CSS pixels. Null until first measured. */
 export function useElementSize<T extends Element>(): [

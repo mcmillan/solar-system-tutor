@@ -4,8 +4,8 @@ import {
 	type ViewState,
 } from "@inkling-exercise/shared";
 import type { StateCreator } from "zustand";
-import { applyViewActions } from "../viz/applyViewAction.ts";
-import type { Camera } from "../viz/camera.ts";
+import { applyViewActions } from "../utils/viz/applyViewAction.ts";
+import type { Camera } from "../utils/viz/camera.ts";
 import type { Store } from "./index.ts";
 
 export type ViewSlice = {

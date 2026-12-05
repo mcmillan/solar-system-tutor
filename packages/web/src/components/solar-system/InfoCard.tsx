@@ -7,7 +7,7 @@ import {
 	formatTemperature,
 	formatYearLength,
 } from "@inkling-exercise/shared";
-import { useStore } from "../store/index.ts";
+import { useStore } from "../../store/index.ts";
 
 /** Key figures for the focused body. */
 export function InfoCard() {

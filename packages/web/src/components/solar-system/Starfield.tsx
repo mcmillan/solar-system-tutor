@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { seededRng } from "../lib/random.ts";
+import { seededRng } from "../../utils/random.ts";
 
 const rng = seededRng(7);
 const STARS = Array.from({ length: 160 }, (_, index) => ({

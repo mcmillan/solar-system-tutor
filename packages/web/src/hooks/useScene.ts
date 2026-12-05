@@ -1,7 +1,12 @@
 import type { ViewState } from "@inkling-exercise/shared";
 import { useEffect, useRef, useState } from "react";
-import type { Camera, Size } from "./camera.ts";
-import { type Scene, sceneSettled, stepScene, targetScene } from "./scene.ts";
+import type { Camera, Size } from "../utils/viz/camera.ts";
+import {
+	type Scene,
+	sceneSettled,
+	stepScene,
+	targetScene,
+} from "../utils/viz/scene.ts";
 
 /** Assumed frame time for the first frame after the loop wakes up. */
 const FIRST_FRAME_SECONDS = 1 / 60;

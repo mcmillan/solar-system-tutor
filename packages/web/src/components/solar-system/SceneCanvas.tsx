@@ -11,17 +11,22 @@ import {
 	useMemo,
 	useRef,
 } from "react";
-import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion.ts";
-import { useStore } from "../store/index.ts";
-import { BANDS, RING_COLOUR } from "./appearance.ts";
-import { panCamera, type Size, toScreen, zoomCamera } from "./camera.ts";
+import { BANDS, RING_COLOUR } from "../../content/appearance.ts";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion.ts";
+import { useScene } from "../../hooks/useScene.ts";
+import { useStore } from "../../store/index.ts";
+import {
+	panCamera,
+	type Size,
+	toScreen,
+	zoomCamera,
+} from "../../utils/viz/camera.ts";
 import {
 	AU_SCALE,
 	computeLayout,
 	type LabelSpec,
 	ORBIT_RADIUS,
-} from "./layout.ts";
-import { useScene } from "./useScene.ts";
+} from "../../utils/viz/layout.ts";
 
 type ScreenBody = { id: BodyId; x: number; y: number; r: number };
 
