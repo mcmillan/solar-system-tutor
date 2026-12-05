@@ -23,6 +23,22 @@ Without an API key the lesson and quiz work as normal; only the tutor's answers 
 | `pnpm typecheck`             | Type-checks every package                                                |
 | `pnpm check` / `pnpm format` | Lints and formats with Biome (check only / fix)                          |
 
+## Deployment
+
+The app is hosted on Netlify at https://solar-system-tutor.netlify.app. The web app is served as static files, and the API runs as a Netlify Function (`packages/server/functions/api.ts`) that wraps the same Hono app used locally. `packages/web/netlify.toml` describes the build.
+
+Every push and pull request is linted, type-checked and tested by GitHub Actions (`.github/workflows/ci.yml`). A push to `main` that passes is then built and deployed to Netlify.
+
+The deployment needs three things set outside the repository:
+
+| Where                        | Name                 | What it is                                                                                        |
+| ---------------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
+| GitHub repository secret     | `NETLIFY_AUTH_TOKEN` | A Netlify personal access token, used by the deploy job                                           |
+| GitHub repository variable   | `NETLIFY_SITE_ID`    | The Netlify project's ID                                                                          |
+| Netlify environment variable | `ANTHROPIC_API_KEY`  | The key the hosted tutor uses. Without it the site works and the tutor reports itself unavailable |
+
+The hosted `/api/chat` endpoint is public and has no rate limiting, so anyone who finds it can use the key's credit. Set a spend limit on the key in the Anthropic Console.
+
 ## How it fits together
 
 ```
