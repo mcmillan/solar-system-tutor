@@ -3,14 +3,17 @@ import { useStickToBottom } from "../../hooks/useStickToBottom.ts";
 import { useStore } from "../../store/index.ts";
 import type { ThreadItem } from "../../store/sessionSlice.ts";
 import { LessonMessage } from "./LessonMessage.tsx";
-import { NoticeMessage } from "./NoticeMessage.tsx";
+import { TutorMessage } from "./TutorMessage.tsx";
 import { UserMessage } from "./UserMessage.tsx";
 
 /** The scrolling conversation: lesson steps, questions and replies. */
 export function Thread() {
 	const thread = useStore((s) => s.thread);
+	// Changes as items are added and as a reply streams in.
+	const lastItem = thread.at(-1);
+	const trigger = `${thread.length}:${lastItem?.kind === "tutor" ? lastItem.text.length : 0}`;
 	const reducedMotion = usePrefersReducedMotion();
-	const ref = useStickToBottom<HTMLDivElement>(thread.length, !reducedMotion);
+	const ref = useStickToBottom<HTMLDivElement>(trigger, !reducedMotion);
 
 	return (
 		<div
@@ -32,7 +35,7 @@ function ThreadEntry({ item }: { item: ThreadItem }) {
 			return <LessonMessage stepId={item.stepId} />;
 		case "user":
 			return <UserMessage text={item.text} />;
-		case "notice":
-			return <NoticeMessage text={item.text} />;
+		case "tutor":
+			return <TutorMessage text={item.text} status={item.status} />;
 	}
 }

@@ -10,6 +10,7 @@ import { useStore } from "../../store/index.ts";
 export function SuggestionChips({ quiet }: { quiet: boolean }) {
 	const stepIndex = useStore((s) => s.stepIndex);
 	const askQuestion = useStore((s) => s.askQuestion);
+	const asking = useStore((s) => s.asking);
 	const suggestions = LESSON_STEPS[stepIndex]?.suggestions ?? [];
 	if (suggestions.length === 0) return null;
 
@@ -24,8 +25,9 @@ export function SuggestionChips({ quiet }: { quiet: boolean }) {
 						<li key={suggestion}>
 							<button
 								type="button"
+								disabled={asking}
 								onClick={() => askQuestion(suggestion)}
-								className="rounded text-left text-slate-400 underline decoration-slate-700 underline-offset-2 transition-colors hover:text-white hover:decoration-slate-400"
+								className="rounded text-left text-slate-400 underline decoration-slate-700 underline-offset-2 transition-colors enabled:hover:text-white enabled:hover:decoration-slate-400 disabled:opacity-50"
 							>
 								{suggestion}
 							</button>
@@ -42,8 +44,9 @@ export function SuggestionChips({ quiet }: { quiet: boolean }) {
 				<li key={suggestion}>
 					<button
 						type="button"
+						disabled={asking}
 						onClick={() => askQuestion(suggestion)}
-						className="rounded-full border border-slate-700 px-3 py-1 text-left text-slate-300 text-xs transition-colors hover:border-amber-300/60 hover:text-white"
+						className="rounded-full border border-slate-700 px-3 py-1 text-left text-slate-300 text-xs transition-colors enabled:hover:border-amber-300/60 enabled:hover:text-white disabled:opacity-50"
 					>
 						{suggestion}
 					</button>

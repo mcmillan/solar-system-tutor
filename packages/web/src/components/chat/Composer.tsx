@@ -1,11 +1,13 @@
+import { MAX_QUESTION_LENGTH } from "@inkling-exercise/shared";
 import { type FormEvent, useState } from "react";
 import { useStore } from "../../store/index.ts";
 
 /** Where the learner types a question of their own. */
 export function Composer() {
 	const askQuestion = useStore((s) => s.askQuestion);
+	const asking = useStore((s) => s.asking);
 	const [draft, setDraft] = useState("");
-	const canSend = draft.trim().length > 0;
+	const canSend = draft.trim().length > 0 && !asking;
 
 	const onSubmit = (event: FormEvent) => {
 		event.preventDefault();
@@ -22,7 +24,7 @@ export function Composer() {
 				onChange={(event) => setDraft(event.target.value)}
 				aria-label="Ask the tutor a question"
 				placeholder="Ask about the solar system…"
-				maxLength={500}
+				maxLength={MAX_QUESTION_LENGTH}
 				autoComplete="off"
 				className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm placeholder:text-slate-500 focus:border-amber-300 focus:outline-none"
 			/>
