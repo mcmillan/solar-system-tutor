@@ -16,6 +16,26 @@ body,
 	height: 100%;
 }
 
+/* Mobile browsers' toolbars make 100% taller than what is visible. */
+#root {
+	height: 100dvh;
+}
+
+/*
+ * The diagram's own motion is handled in script; this covers the rest. Being
+ * outside a cascade layer, it takes precedence over Tailwind's utilities.
+ */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms;
+		animation-iteration-count: 1;
+		transition-duration: 0.01ms;
+		scroll-behavior: auto;
+	}
+}
+
 body {
 	background-color: var(--color-slate-950);
 	color: var(--color-slate-100);
