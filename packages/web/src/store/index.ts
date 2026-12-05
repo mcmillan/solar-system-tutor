@@ -1,27 +1,91 @@
 import {
 	createStore,
+	type StateCreator,
 	type StoreApi,
 	useStore as useZustandStore,
 } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { type StreamChat, streamChat } from "../api/chat.ts";
+import {
+	browserStorage,
+	createMemoryStorage,
+	type KeyValueStorage,
+} from "../utils/memoryStorage.ts";
+import type { Rng } from "../utils/random.ts";
+import {
+	createProgressSlice,
+	type PersistedProgress,
+	type ProgressSlice,
+} from "./progressSlice.ts";
+import { createQuizSlice, type QuizSlice } from "./quizSlice.ts";
 import { createSessionSlice, type SessionSlice } from "./sessionSlice.ts";
 import { createViewSlice, type ViewSlice } from "./viewSlice.ts";
 
 /** The app's single store, composed from slices. */
-export type Store = ViewSlice & SessionSlice;
+export type Store = ViewSlice & SessionSlice & QuizSlice & ProgressSlice;
 export type AppStore = StoreApi<Store>;
 
-/** What the store needs from the outside world. Tests supply fakes. */
-export type StoreDependencies = { streamChat: StreamChat };
+/** The signature every slice is written against. */
+export type SliceCreator<Slice> = StateCreator<
+	Store,
+	[["zustand/persist", unknown]],
+	[],
+	Slice
+>;
 
-/** Builds a fresh store. The app uses one; each test makes its own. */
+/** What the store needs from the outside world. Tests supply fakes. */
+export type StoreDependencies = {
+	streamChat: StreamChat;
+	/** Source of randomness for choosing and shuffling quiz questions. */
+	rng: Rng;
+	now: () => Date;
+	/** Where progress is saved between visits. */
+	storage: KeyValueStorage;
+};
+
+const STORAGE_KEY = "solar-system-tutor";
+/** Bump when the saved shape changes, and add a `migrate` step. */
+const STORAGE_VERSION = 1;
+
+/**
+ * Builds a fresh store. The app uses one; each test makes its own, which by
+ * default calls no server and saves nothing beyond the test.
+ */
 export function createAppStore(
-	dependencies: StoreDependencies = { streamChat },
+	dependencies: Partial<StoreDependencies> = {},
 ): AppStore {
-	return createStore<Store>()((...args) => ({
-		...createViewSlice(...args),
-		...createSessionSlice(dependencies.streamChat)(...args),
-	}));
+	const {
+		streamChat: chat = async function* () {},
+		rng = Math.random,
+		now = () => new Date(),
+		storage = createMemoryStorage(),
+	} = dependencies;
+
+	const store = createStore<Store>()(
+		persist(
+			(...args) => ({
+				...createViewSlice(...args),
+				...createSessionSlice(chat)(...args),
+				...createQuizSlice(rng, now)(...args),
+				...createProgressSlice(...args),
+			}),
+			{
+				name: STORAGE_KEY,
+				version: STORAGE_VERSION,
+				storage: createJSONStorage(() => storage),
+				// Only progress is saved. The thread, the diagram and any quiz in
+				// progress start afresh on each visit.
+				partialize: (state): PersistedProgress => ({
+					lessonCompleted: state.lessonCompleted,
+					attempts: state.attempts,
+				}),
+			},
+		),
+	);
+
+	// Saved progress has been read by now, as the storage is synchronous.
+	store.getState().restoreSession();
+	return store;
 }
 
 /**
@@ -29,7 +93,7 @@ export function createAppStore(
  * render cycle (the frame loop, pointer handlers) and needs the latest state
  * without subscribing a component to it.
  */
-export const store = createAppStore();
+export const store = createAppStore({ streamChat, storage: browserStorage() });
 
 /**
  * Subscribes a component to part of the store. Select narrowly, e.g.

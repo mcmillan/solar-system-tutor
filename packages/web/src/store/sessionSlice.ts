@@ -1,3 +1,4 @@
+import type { TopicId } from "@inkling-exercise/shared";
 import {
 	type ChatEvent,
 	type ChatMessage,
@@ -5,10 +6,10 @@ import {
 	formatUserTurn,
 	toolCallToCommand,
 } from "@inkling-exercise/shared";
-import type { StateCreator } from "zustand";
 import type { StreamChat } from "../api/chat.ts";
 import { LESSON_STEPS, type LessonStep } from "../content/lessonSteps.ts";
-import type { Store } from "./index.ts";
+import type { SliceCreator, Store } from "./index.ts";
+import type { PresentedQuestion } from "./quizSlice.ts";
 import { runViewCommands } from "./viewCommands.ts";
 
 /** One entry in the conversation shown in the right-hand pane. */
@@ -21,7 +22,25 @@ export type ThreadItem =
 			text: string;
 			/** `streaming` until the reply is complete; `error` if it failed. */
 			status: "streaming" | "done" | "error";
-	  };
+	  }
+	| {
+			id: string;
+			kind: "quiz-question";
+			question: PresentedQuestion;
+			/** This question's place in its quiz, from 1. */
+			number: number;
+			total: number;
+			/** The option the learner chose, or null until they answer. */
+			chosen: string | null;
+	  }
+	| { id: string; kind: "quiz-results"; attemptIndex: number };
+
+/** A thread item before the store has given it an id. */
+export type NewThreadItem = ThreadItem extends infer Item
+	? Item extends ThreadItem
+		? Omit<Item, "id">
+		: never
+	: never;
 
 type ToolCall = ChatEvent & { type: "tool_use" };
 
@@ -40,8 +59,18 @@ export type SessionSlice = {
 
 	/** Shows the next lesson step and sets up its view. No-op on the last step. */
 	continueLesson: () => void;
-	/** Sets the view up for a step again, without adding to the thread. */
-	replayStep: (stepId: string) => void;
+	/**
+	 * Shows the lesson step that teaches a topic again, at the end of the
+	 * thread, and sets up its view. Used to brush up after a quiz.
+	 */
+	reviewTopic: (topic: TopicId) => void;
+	/** Adds an item to the end of the thread and returns its id. */
+	postItem: (item: NewThreadItem) => string;
+	/**
+	 * Rebuilds the thread from saved progress after a reload: a learner who
+	 * had finished the lesson returns to its end, with their latest results.
+	 */
+	restoreSession: () => void;
 	/**
 	 * Posts a question from the learner and streams the tutor's answer into
 	 * the thread, running any diagram tools the tutor calls along the way.
@@ -65,15 +94,31 @@ const DIAGRAM_ONLY_TEXT = "I've updated the diagram on the left.";
 
 const firstStep = LESSON_STEPS[0] as LessonStep;
 
+/** The session as it is when the app is first opened. */
+export const initialSession = (): Pick<
+	SessionSlice,
+	"thread" | "stepIndex" | "tutorHistory" | "asking"
+> => ({
+	// The lesson opens on its first step. That step's view is the initial
+	// view, so there are no commands to run (a test checks this holds).
+	thread: [{ id: "item-0", kind: "lesson", stepId: firstStep.id }],
+	stepIndex: 0,
+	tutorHistory: [],
+	asking: false,
+});
+
 class TutorError extends Error {}
 
 export const createSessionSlice =
-	(streamChat: StreamChat): StateCreator<Store, [], [], SessionSlice> =>
+	(streamChat: StreamChat): SliceCreator<SessionSlice> =>
 	(set, get, store) => {
-		const nextId = () => `item-${get().thread.length}`;
-
-		const append = (item: ThreadItem) =>
-			set((state) => ({ thread: [...state.thread, item] }));
+		const postItem = (item: NewThreadItem) => {
+			const id = `item-${get().thread.length}`;
+			set((state) => ({
+				thread: [...state.thread, { ...item, id } as ThreadItem],
+			}));
+			return id;
+		};
 
 		const updateTutorItem = (
 			id: string,
@@ -109,39 +154,61 @@ export const createSessionSlice =
 		};
 
 		return {
-			// The lesson opens on its first step. That step's view is the initial
-			// view, so there are no commands to run (a test checks this holds).
-			thread: [{ id: "item-0", kind: "lesson", stepId: firstStep.id }],
-			stepIndex: 0,
-			tutorHistory: [],
-			asking: false,
+			...initialSession(),
+			postItem,
 
 			continueLesson: () => {
 				const nextIndex = get().stepIndex + 1;
 				const step = LESSON_STEPS[nextIndex];
 				if (!step) return;
 				set({ stepIndex: nextIndex });
-				append({ id: nextId(), kind: "lesson", stepId: step.id });
+				postItem({ kind: "lesson", stepId: step.id });
+				runViewCommands(store, step.commands);
+				if (nextIndex === LESSON_STEPS.length - 1) get().markLessonCompleted();
+			},
+
+			reviewTopic: (topic) => {
+				const step = LESSON_STEPS.find((candidate) =>
+					candidate.topics.includes(topic),
+				);
+				if (!step || get().quiz) return;
+				postItem({ kind: "lesson", stepId: step.id });
 				runViewCommands(store, step.commands);
 			},
 
-			replayStep: (stepId) => {
-				const step = LESSON_STEPS.find((candidate) => candidate.id === stepId);
-				if (step) runViewCommands(store, step.commands);
+			restoreSession: () => {
+				const { lessonCompleted, attempts } = get();
+				if (!lessonCompleted) return;
+				const thread: ThreadItem[] = LESSON_STEPS.map((step, index) => ({
+					id: `item-${index}`,
+					kind: "lesson",
+					stepId: step.id,
+				}));
+				if (attempts.length > 0) {
+					thread.push({
+						id: `item-${thread.length}`,
+						kind: "quiz-results",
+						attemptIndex: attempts.length - 1,
+					});
+				}
+				set({ thread, stepIndex: LESSON_STEPS.length - 1 });
 			},
 
 			askQuestion: async (text) => {
 				const question = text.trim();
-				if (!question || get().asking) return;
+				if (!question || get().asking || get().quiz) return;
 
 				const { stepIndex, tutorHistory } = get();
 				const step = LESSON_STEPS[stepIndex] as LessonStep;
 				const history =
 					tutorHistory.length >= HISTORY_RESTART_AT ? [] : tutorHistory;
 
-				append({ id: nextId(), kind: "user", text: question });
-				const replyId = nextId();
-				append({ id: replyId, kind: "tutor", text: "", status: "streaming" });
+				postItem({ kind: "user", text: question });
+				const replyId = postItem({
+					kind: "tutor",
+					text: "",
+					status: "streaming",
+				});
 				set({ asking: true });
 
 				let messages: ChatMessage[] = [

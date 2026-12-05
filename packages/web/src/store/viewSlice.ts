@@ -5,9 +5,8 @@ import {
 	type ViewMode,
 	type ViewState,
 } from "@inkling-exercise/shared";
-import type { StateCreator } from "zustand";
 import type { Camera } from "../utils/viz/camera.ts";
-import type { Store } from "./index.ts";
+import type { SliceCreator } from "./index.ts";
 
 export type ViewSlice = {
 	view: ViewState;
@@ -32,9 +31,7 @@ export type ViewSlice = {
 	setManualCamera: (camera: Camera | null) => void;
 };
 
-export const createViewSlice: StateCreator<Store, [], [], ViewSlice> = (
-	set,
-) => {
+export const createViewSlice: SliceCreator<ViewSlice> = (set) => {
 	/**
 	 * Updates the view and hands the camera back to it, so that whatever the
 	 * change points at is in frame even if the learner had panned away.
