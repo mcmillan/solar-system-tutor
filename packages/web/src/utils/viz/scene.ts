@@ -1,5 +1,9 @@
-import type { BodyId, ViewState } from "@inkling-exercise/shared";
-import { type Camera, type Size, targetCamera } from "./camera.ts";
+import {
+	BODY_IDS,
+	type BodyId,
+	type ViewState,
+} from "@inkling-exercise/shared";
+import { type Camera, type Size, targetCamera, toScreen } from "./camera.ts";
 import { computeLayout, mapBodies, type Placement } from "./layout.ts";
 
 /**
@@ -11,6 +15,22 @@ export type Scene = {
 	bodies: Record<BodyId, Placement>;
 	camera: Camera;
 };
+
+/** A body as drawn: its centre and radius in screen pixels. */
+export type ScreenBody = { id: BodyId; x: number; y: number; r: number };
+
+export function projectBodies(scene: Scene, size: Size): ScreenBody[] {
+	return BODY_IDS.map((id) => {
+		const placement = scene.bodies[id];
+		const { x, y } = toScreen(scene.camera, size, placement.x, placement.y);
+		return {
+			id,
+			x,
+			y,
+			r: placement.rWorld * scene.camera.scale + placement.rPx,
+		};
+	});
+}
 
 /** Time constant of the chase, in seconds: smaller is snappier. */
 const TAU = 0.16;

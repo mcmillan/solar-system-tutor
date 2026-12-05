@@ -30,6 +30,9 @@ export type LabelSpec = {
 	level: number;
 };
 
+/** Height in pixels of one row of staggered labels. */
+export const LABEL_ROW_PX = 15;
+
 export type Rect = { x: number; y: number; width: number; height: number };
 
 export type Layout = {
