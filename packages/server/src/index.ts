@@ -7,5 +7,7 @@ const app = createApp({
 });
 
 serve({ fetch: app.fetch, port }, (info) => {
-	console.log(`inkling-exercise server listening on http://localhost:${info.port}`);
+	console.log(
+		`inkling-exercise server listening on http://localhost:${info.port}`,
+	);
 });
