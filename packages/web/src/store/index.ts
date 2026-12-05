@@ -3,6 +3,7 @@ import {
 	type StoreApi,
 	useStore as useZustandStore,
 } from "zustand";
+import { type StreamChat, streamChat } from "../api/chat.ts";
 import { createSessionSlice, type SessionSlice } from "./sessionSlice.ts";
 import { createViewSlice, type ViewSlice } from "./viewSlice.ts";
 
@@ -10,11 +11,16 @@ import { createViewSlice, type ViewSlice } from "./viewSlice.ts";
 export type Store = ViewSlice & SessionSlice;
 export type AppStore = StoreApi<Store>;
 
+/** What the store needs from the outside world. Tests supply fakes. */
+export type StoreDependencies = { streamChat: StreamChat };
+
 /** Builds a fresh store. The app uses one; each test makes its own. */
-export function createAppStore(): AppStore {
+export function createAppStore(
+	dependencies: StoreDependencies = { streamChat },
+): AppStore {
 	return createStore<Store>()((...args) => ({
 		...createViewSlice(...args),
-		...createSessionSlice(...args),
+		...createSessionSlice(dependencies.streamChat)(...args),
 	}));
 }
 
